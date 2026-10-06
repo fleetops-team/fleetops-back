@@ -17,3 +17,46 @@ Content-Type: application/json
 }
 ###
 DELETE http://localhost:8080/api/customers/4
+
+###
+GET http://localhost:8080/api/customers
+
+###
+GET http://localhost:8080/api/customers/1
+
+###
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "IKEA Paris",
+  "email": "contact@ikea.fr",
+  "phone": "0145000010"
+}
+
+###
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "mauvais-email",
+  "phone": "0145000011"
+}
+###
+GET http://localhost:8080/api/customers/999
+###
+PUT http://localhost:8080/api/customers/999
+Content-Type: application/json
+
+{
+  "name": "Test Customer",
+  "email": "test@fleetops.com",
+  "phone": "0102030405"
+}
+###
+DELETE http://localhost:8080/api/customers/999
+###
+GET http://localhost:8080/api/customers/5
+###
+DELETE http://localhost:8080/api/customers/5

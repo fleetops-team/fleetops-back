@@ -1,7 +1,10 @@
 package com.fleetops.customer.controller;
 
-import com.fleetops.customer.entity.Customer;
+import com.fleetops.customer.dto.CreateCustomerRequest;
+import com.fleetops.customer.dto.CustomerResponse;
+import com.fleetops.customer.dto.UpdateCustomerRequest;
 import com.fleetops.customer.service.CustomerService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,44 +22,43 @@ public class CustomerController {
     }
 
     @GetMapping
-    public List<Customer> getAllCustomers() {
-        return customerService.findAll();
+    public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
+        return ResponseEntity.ok(customerService.findAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Customer> getCustomerById(@PathVariable Long id) {
-        return customerService.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable Long id) {
+        return ResponseEntity.ok(customerService.findById(id));
     }
 
     @PostMapping
-    public ResponseEntity<Customer> createCustomer(@RequestBody Customer customer) {
-        Customer createdCustomer = customerService.create(customer);
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdCustomer);
+    public ResponseEntity<CustomerResponse> createCustomer(
+            @Valid @RequestBody CreateCustomerRequest request
+    ) {
+        CustomerResponse createdCustomer =
+                customerService.create(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(createdCustomer);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Customer> updateCustomer(
+    public ResponseEntity<CustomerResponse> updateCustomer(
             @PathVariable Long id,
-            @RequestBody Customer customer) {
-
-        if (customerService.findById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-
-        Customer updatedCustomer = customerService.update(id,customer);
-        return ResponseEntity.ok(updatedCustomer);
+            @Valid @RequestBody UpdateCustomerRequest request
+    ) {
+        return ResponseEntity.ok(
+                customerService.update(id, request)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCustomer(@PathVariable Long id) {
-        if (customerService.findById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
+    public ResponseEntity<Void> deleteCustomer(
+            @PathVariable Long id
+    ) {
         customerService.deleteById(id);
+
         return ResponseEntity.noContent().build();
     }
 }
