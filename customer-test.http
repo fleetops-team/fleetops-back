@@ -1,0 +1,19 @@
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "name": "Decathlon Paris",
+  "email": "contact@decathlon-paris.fr",
+  "phone": "0145000004"
+}
+###
+PUT http://localhost:8080/api/customers/4
+Content-Type: application/json
+
+{
+  "name": "Decathlon France",
+  "email": "contact@decathlon.fr",
+  "phone": "0145999999"
+}
+###
+DELETE http://localhost:8080/api/customers/4
