@@ -1,7 +1,7 @@
 # FleetOps — Répartition des tâches Backend
 
 **Technologies :** Java 17, Spring Boot, Spring Data JPA, Hibernate, PostgreSQL, Maven  
-**Date limite :** 31 octobre 2026
+**Date limite :** 30 octobre 2026
 
 ## 1. Yousra — Customer et Incident
 
