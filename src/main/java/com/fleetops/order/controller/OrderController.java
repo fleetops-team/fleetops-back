@@ -1,44 +1,64 @@
+
 package com.fleetops.order.controller;
 
-// =====================================================
-// FLEETOPS — ORDER
-// Responsable : Adam
-// Frontend Angular : orders
-// =====================================================
+import com.fleetops.order.dto.CreateOrderRequest;
+import com.fleetops.order.dto.OrderResponse;
+import com.fleetops.order.dto.UpdateOrderRequest;
+import com.fleetops.order.service.OrderService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-// TODO [Adam] : Implémenter OrderController.java
-// Champs métier proposés : id, customer, reference, status, createdAt
+import java.util.List;
+import java.util.Map;
 
-// TODO [Adam] : Créer les endpoints REST GET, POST, PUT et DELETE selon les besoins.
-// TODO [Adam] : Utiliser les DTO et la validation @Valid.
-// TODO [Adam] : Respecter les conventions HTTP et les codes de réponse.
+@RestController
+@RequestMapping("/api/orders")
+public class OrderController {
 
-// Fonctionnalités du module :
-// TODO 1 : Créer une commande associée à un client existant.
-// TODO 2 : Lister toutes les commandes.
-// TODO 3 : Consulter une commande par ID.
-// TODO 4 : Modifier une commande.
-// TODO 5 : Gérer les statuts PENDING, CONFIRMED, CANCELLED.
-// TODO 6 : Supprimer une commande selon les règles métier.
+    private final OrderService orderService;
 
-// TODO [Adam] : Ajouter les tests adaptés.
-// TODO [Adam] : Connecter et tester la page Angular orders.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Adam
-// Fichier actuel : order/controller/OrderController.java
+    public OrderController(OrderService orderService) {
+        this.orderService = orderService;
+    }
 
-// TODO [Adam] : Créer les endpoints REST.
-// TODO [Adam] : Utiliser les DTO et @Valid.
-// TODO [Adam] : Retourner les codes HTTP appropriés.
-// TODO [Adam] : Écrire les tests des endpoints.
+    @GetMapping
+    public ResponseEntity<List<OrderResponse>> getAllOrders() {
+        return ResponseEntity.ok(orderService.findAll());
+    }
 
-// TESTS DES ENDPOINTS À CRÉER :
-// src/test/java/com/fleetops/order/controller/OrderControllerTest.java
-// TODO : Tester GET (200 et 404).
-// TODO : Tester POST (201 et 400).
-// TODO : Tester PUT (200 et 404).
-// TODO : Tester DELETE (204 et 404).
+    @GetMapping("/{id}")
+    public ResponseEntity<OrderResponse> getOrderById(
+            @PathVariable Long id) {
+        return ResponseEntity.ok(orderService.findById(id));
+    }
 
-// FRONTEND ANGULAR :
-// TODO [Adam] : Développer la page orders.
-// TODO [Adam] : Connecter les formulaires et listes aux endpoints REST.
+    @PostMapping
+    public ResponseEntity<OrderResponse> createOrder(
+            @Valid @RequestBody CreateOrderRequest request) {
+        OrderResponse createdOrder = orderService.create(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(createdOrder);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<OrderResponse> updateOrder(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateOrderRequest request) {
+        return ResponseEntity.ok(orderService.update(id, request));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<OrderResponse> updateOrderStatus(
+            @PathVariable Long id,
+            @RequestBody Map<String, String> request) {
+        return ResponseEntity.ok(
+                orderService.updateStatus(id, request.get("status")));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteOrder(@PathVariable Long id) {
+        orderService.deleteById(id);
+        return ResponseEntity.noContent().build();
+    }
+}

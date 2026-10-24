@@ -1,28 +1,85 @@
+
 package com.fleetops.order.entity;
 
-// =====================================================
-// FLEETOPS — ORDER
-// Responsable : Adam
-// Frontend Angular : orders
-// =====================================================
+import com.fleetops.customer.entity.Customer;
+import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
-// TODO [Adam] : Implémenter Order.java
-// Champs métier proposés : id, customer, reference, status, createdAt
+@Entity
+@Table(name = "orders")
+public class Order {
 
-// TODO [Adam] : Créer l'entité JPA avec ses champs.
-// TODO [Adam] : Définir les relations entre entités.
-// TODO [Adam] : Ajouter les contraintes de base de données.
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-// TODO [Adam] : Ajouter les tests adaptés.
-// TODO [Adam] : Connecter et tester la page Angular orders.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Adam
-// Fichier actuel : order/entity/Order.java
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "customer_id", nullable = false)
+    private Customer customer;
 
-// TODO [Adam] : Définir les champs et les types Java.
-// TODO [Adam] : Ajouter @Entity, @Id et les contraintes JPA.
-// TODO [Adam] : Créer les relations avec les autres entités.
+    @Column(nullable = false, length = 30)
+    private String status = "PENDING";
 
-// FRONTEND ANGULAR :
-// TODO [Adam] : Développer la page orders.
-// TODO [Adam] : Connecter les formulaires et listes aux endpoints REST.
+    @Column(name = "order_date", nullable = false)
+    private LocalDateTime orderDate;
+
+    @Column(name = "total_weight", nullable = false, precision = 10, scale = 2)
+    private BigDecimal totalWeight = BigDecimal.ZERO;
+
+    public Order() {
+    }
+
+    @PrePersist
+    public void prePersist() {
+        if (status == null) {
+            status = "PENDING";
+        }
+        if (orderDate == null) {
+            orderDate = LocalDateTime.now();
+        }
+        if (totalWeight == null) {
+            totalWeight = BigDecimal.ZERO;
+        }
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Customer getCustomer() {
+        return customer;
+    }
+
+    public void setCustomer(Customer customer) {
+        this.customer = customer;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getOrderDate() {
+        return orderDate;
+    }
+
+    public void setOrderDate(LocalDateTime orderDate) {
+        this.orderDate = orderDate;
+    }
+
+    public BigDecimal getTotalWeight() {
+        return totalWeight;
+    }
+
+    public void setTotalWeight(BigDecimal totalWeight) {
+        this.totalWeight = totalWeight;
+    }
+}
