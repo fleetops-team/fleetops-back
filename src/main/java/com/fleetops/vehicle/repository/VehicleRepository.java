@@ -1,26 +1,21 @@
 package com.fleetops.vehicle.repository;
 
-// =====================================================
-// FLEETOPS — VEHICLE
-// Responsable : Diarra
-// Frontend Angular : vehicles
-// =====================================================
+import com.fleetops.vehicle.entity.Vehicle;
+import com.fleetops.vehicle.entity.VehicleStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-// TODO [Diarra] : Implémenter VehicleRepository.java
-// Champs métier proposés : id, registrationNumber, model, capacity, available
+import java.util.List;
+import java.util.Optional;
 
-// TODO [Diarra] : Créer l'interface Spring Data JPA.
-// TODO [Diarra] : Ajouter les méthodes de recherche nécessaires.
+public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
 
-// TODO [Diarra] : Ajouter les tests adaptés.
-// TODO [Diarra] : Connecter et tester la page Angular vehicles.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Diarra
-// Fichier actuel : vehicle/repository/VehicleRepository.java
+    List<Vehicle> findByActiveTrue();
 
-// TODO [Diarra] : Créer une interface qui étend JpaRepository.
-// TODO [Diarra] : Ajouter les méthodes de recherche nécessaires.
+    Optional<Vehicle> findByIdAndActiveTrue(Long id);
 
-// FRONTEND ANGULAR :
-// TODO [Diarra] : Développer la page vehicles.
-// TODO [Diarra] : Connecter les formulaires et listes aux endpoints REST.
+    List<Vehicle> findByStatusAndActiveTrue(VehicleStatus status);
+
+    boolean existsByRegistrationNumber(String registrationNumber);
+
+    boolean existsByRegistrationNumberAndIdNot(String registrationNumber, Long id);
+}

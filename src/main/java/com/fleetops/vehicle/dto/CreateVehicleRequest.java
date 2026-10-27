@@ -1,28 +1,24 @@
 package com.fleetops.vehicle.dto;
 
-// =====================================================
-// FLEETOPS — VEHICLE
-// Responsable : Diarra
-// Frontend Angular : vehicles
-// =====================================================
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
-// TODO [Diarra] : Implémenter CreateVehicleRequest.java
-// Champs métier proposés : id, registrationNumber, model, capacity, available
+import java.math.BigDecimal;
 
-// TODO [Diarra] : Définir les champs du DTO selon son rôle.
-// TODO [Diarra] : Ajouter les validations nécessaires aux DTO de requête.
-// TODO [Diarra] : Ne pas exposer directement les entités JPA.
+public record CreateVehicleRequest(
 
-// TODO [Diarra] : Ajouter les tests adaptés.
-// TODO [Diarra] : Connecter et tester la page Angular vehicles.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Diarra
-// Fichier actuel : vehicle/dto/CreateVehicleRequest.java
+        @NotBlank(message = "Registration number is required")
+        @Size(max = 50, message = "Registration number must not exceed 50 characters")
+        String registrationNumber,
 
-// TODO [Diarra] : Définir les données de création, modification ou réponse.
-// TODO [Diarra] : Ajouter les validations Jakarta nécessaires.
-// TODO [Diarra] : Respecter les champs attendus par Angular.
+        @Size(max = 100, message = "Model must not exceed 100 characters")
+        String model,
 
-// FRONTEND ANGULAR :
-// TODO [Diarra] : Développer la page vehicles.
-// TODO [Diarra] : Connecter les formulaires et listes aux endpoints REST.
+        @NotNull(message = "Capacity is required")
+        @Positive(message = "Capacity must be greater than 0")
+        BigDecimal capacityKg
+
+) {
+}
