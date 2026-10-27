@@ -1,28 +1,24 @@
 package com.fleetops.driver.dto;
 
-// =====================================================
-// FLEETOPS — DRIVER
-// Responsable : Diarra
-// Frontend Angular : drivers
-// =====================================================
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
-// TODO [Diarra] : Implémenter CreateDriverRequest.java
-// Champs métier proposés : id, firstName, lastName, phone, licenseNumber, available
+public record CreateDriverRequest(
 
-// TODO [Diarra] : Définir les champs du DTO selon son rôle.
-// TODO [Diarra] : Ajouter les validations nécessaires aux DTO de requête.
-// TODO [Diarra] : Ne pas exposer directement les entités JPA.
+        @NotBlank(message = "First name is required")
+        @Size(max = 100, message = "First name must not exceed 100 characters")
+        String firstName,
 
-// TODO [Diarra] : Ajouter les tests adaptés.
-// TODO [Diarra] : Connecter et tester la page Angular drivers.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Diarra
-// Fichier actuel : driver/dto/CreateDriverRequest.java
+        @NotBlank(message = "Last name is required")
+        @Size(max = 100, message = "Last name must not exceed 100 characters")
+        String lastName,
 
-// TODO [Diarra] : Définir les données de création, modification ou réponse.
-// TODO [Diarra] : Ajouter les validations Jakarta nécessaires.
-// TODO [Diarra] : Respecter les champs attendus par Angular.
+        @Size(max = 30, message = "Phone must not exceed 30 characters")
+        String phone,
 
-// FRONTEND ANGULAR :
-// TODO [Diarra] : Développer la page drivers.
-// TODO [Diarra] : Connecter les formulaires et listes aux endpoints REST.
+        @NotBlank(message = "License number is required")
+        @Size(max = 100, message = "License number must not exceed 100 characters")
+        String licenseNumber
+
+) {
+}
