@@ -130,7 +130,7 @@ class VehicleControllerTest {
                         .contentType("application/json")
                         .content("""
                                 {
-                                  "registrationNumber": "",
+                                  "registrationNumber": "bad",
                                   "model": "Peugeot Boxer",
                                   "capacityKg": -5
                                 }
@@ -139,7 +139,7 @@ class VehicleControllerTest {
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value("Validation failed"))
                 .andExpect(jsonPath("$.errors.registrationNumber")
-                        .value("Registration number is required"))
+                        .value("Registration number must follow the format AB-123-CD"))
                 .andExpect(jsonPath("$.errors.capacityKg")
                         .value("Capacity must be greater than 0"));
     }
@@ -252,4 +252,19 @@ class VehicleControllerTest {
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value("Vehicle with id 999 not found"));
     }
-}
+
+    @Test
+    void shouldReturn400WhenCapacityHasTooManyDigits() throws Exception {
+        mockMvc.perform(post("/api/vehicles")
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "registrationNumber": "MN-012-OP",
+                                  "model": "Peugeot Boxer",
+                                  "capacityKg": 123456789.00
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.capacityKg")
+                        .value("Capacity must have at most 8 digits and 2 decimals"));
+    }}

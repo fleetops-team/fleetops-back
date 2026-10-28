@@ -68,11 +68,11 @@ class DriverVehicleIntegrationTest {
 
     @Test
     void shouldRunFullDriverLifecycle() throws Exception {
-        long id = createDriver("INT-DRV-001");
+        long id = createDriver("DRV-901");
 
         mockMvc.perform(get("/api/drivers/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.licenseNumber").value("INT-DRV-001"))
+                .andExpect(jsonPath("$.licenseNumber").value("DRV-901"))
                 .andExpect(jsonPath("$.available").value(true));
 
         mockMvc.perform(patch("/api/drivers/" + id + "/availability")
@@ -95,7 +95,7 @@ class DriverVehicleIntegrationTest {
 
     @Test
     void shouldRejectDuplicateDriverLicense() throws Exception {
-        createDriver("INT-DRV-002");
+        createDriver("DRV-902");
 
         mockMvc.perform(post("/api/drivers")
                         .contentType("application/json")
@@ -104,7 +104,7 @@ class DriverVehicleIntegrationTest {
                                   "firstName": "Emma",
                                   "lastName": "Robert",
                                   "phone": "0622222222",
-                                  "licenseNumber": "INT-DRV-002"
+                                  "licenseNumber": "DRV-902"
                                 }
                                 """))
                 .andExpect(status().isConflict())
@@ -128,18 +128,18 @@ class DriverVehicleIntegrationTest {
 
     @Test
     void shouldRunFullVehicleLifecycle() throws Exception {
-        long id = createVehicle("INT-VEH-001");
+        long id = createVehicle("IT-001-AA");
 
         mockMvc.perform(get("/api/vehicles/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.registrationNumber").value("INT-VEH-001"))
+                .andExpect(jsonPath("$.registrationNumber").value("IT-001-AA"))
                 .andExpect(jsonPath("$.status").value("AVAILABLE"));
 
         mockMvc.perform(put("/api/vehicles/" + id)
                         .contentType("application/json")
                         .content("""
                                 {
-                                  "registrationNumber": "INT-VEH-001",
+                                  "registrationNumber": "IT-001-AA",
                                   "model": "Renault Trafic",
                                   "capacityKg": 1200.00,
                                   "status": "MAINTENANCE"
@@ -168,13 +168,13 @@ class DriverVehicleIntegrationTest {
 
     @Test
     void shouldRejectDuplicateVehicleRegistration() throws Exception {
-        createVehicle("INT-VEH-002");
+        createVehicle("IT-002-AA");
 
         mockMvc.perform(post("/api/vehicles")
                         .contentType("application/json")
                         .content("""
                                 {
-                                  "registrationNumber": "INT-VEH-002",
+                                  "registrationNumber": "IT-002-AA",
                                   "model": "Ford Transit",
                                   "capacityKg": 1000.00
                                 }

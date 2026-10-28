@@ -129,14 +129,14 @@ class DriverControllerTest {
                                   "firstName": "",
                                   "lastName": "Petit",
                                   "phone": "0633333333",
-                                  "licenseNumber": ""
+                                  "licenseNumber": "abc"
                                 }
                                 """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value("Validation failed"))
                 .andExpect(jsonPath("$.errors.firstName").value("First name is required"))
-                .andExpect(jsonPath("$.errors.licenseNumber").value("License number is required"));
+                .andExpect(jsonPath("$.errors.licenseNumber").value("License number must follow the format DRV-123"));
     }
 
     @Test
@@ -197,7 +197,7 @@ class DriverControllerTest {
                                 {
                                   "firstName": "Unknown",
                                   "lastName": "Driver",
-                                  "phone": "0600000000",
+                                  "phone": "0612345678",
                                   "licenseNumber": "DRV-999",
                                   "available": true
                                 }
@@ -250,4 +250,20 @@ class DriverControllerTest {
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value("Driver with id 999 not found"));
     }
-}
+
+    @Test
+    void shouldReturn400WhenPhoneFormatIsInvalid() throws Exception {
+        mockMvc.perform(post("/api/drivers")
+                        .contentType("application/json")
+                        .content("""
+                                {
+                                  "firstName": "Hugo",
+                                  "lastName": "Petit",
+                                  "phone": "12345",
+                                  "licenseNumber": "DRV-003"
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.phone")
+                        .value("Phone must be a valid French number, e.g. 0612345678"));
+    }}
