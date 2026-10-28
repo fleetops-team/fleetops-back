@@ -4,14 +4,16 @@ package com.fleetops.order.controller;
 import com.fleetops.order.dto.CreateOrderRequest;
 import com.fleetops.order.dto.OrderResponse;
 import com.fleetops.order.dto.UpdateOrderRequest;
+import com.fleetops.order.dto.UpdateOrderStatusRequest;
 import com.fleetops.order.service.OrderService;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -51,9 +53,9 @@ public class OrderController {
     @PatchMapping("/{id}/status")
     public ResponseEntity<OrderResponse> updateOrderStatus(
             @PathVariable Long id,
-            @RequestBody Map<String, String> request) {
+            @Valid @RequestBody UpdateOrderStatusRequest request) {
         return ResponseEntity.ok(
-                orderService.updateStatus(id, request.get("status")));
+                orderService.updateStatus(id, request.status()));
     }
 
     @DeleteMapping("/{id}")

@@ -27,7 +27,7 @@ Les échanges avec le frontend Angular s'effectuent via des API REST et des DTO.
 | Module | Responsable | Statut |
 |---|---|---|
 | Customer | Yousra | CRUD développé et testé |
-| Order | Adam | Structure et TODO préparés |
+| Order | Adam | CRUD développé, règles de transition de statut et validations implémentés ; tests unitaires, contrôleur et intégration |
 | Delivery | Aya | Structure et TODO préparés |
 | Driver | Diarra | Structure et TODO préparés |
 | Vehicle | Diarra | Structure et TODO préparés |
@@ -74,7 +74,7 @@ mvn spring-boot:run
 mvn clean test
 ```
 
-Le module Customer dispose actuellement de 15 tests unitaires et de contrôleur validés avec Java 17.
+La suite complète de tests comprend 47 tests réussis, incluant les tests Customer et Order ainsi qu’un test d’intégration HTTP.
 
 ## Structure du projet
 
@@ -91,7 +91,9 @@ src/
 │   │   └── incident/
 │   └── resources/
 └── test/java/com/fleetops/
-    └── customer/
+    ├── customer/
+
+    └── order/
 ```
 
 Chaque module métier suit l'organisation :
@@ -129,7 +131,15 @@ Le dossier `database/` contient les scripts SQL du projet :
 - `schema.sql`
 - `data.sql`
 
-Les relations entre les modules seront finalisées lors de leur développement.
+### Base de test pour l’intégration
+
+Le test `OrderIntegrationTest` utilise une base PostgreSQL dédiée nommée `fleetops_test`, accessible sur le port `5433`.
+
+La base doit exister et son schéma doit être initialisé avant l’exécution des tests. La propriété `spring.jpa.hibernate.ddl-auto=validate` vérifie le schéma existant sans créer les tables.
+
+Pour une nouvelle installation, créer une base vide `fleetops_test`, puis initialiser son schéma avec `database/schema.sql` après avoir vérifié sa compatibilité avec les entités JPA présentes. Ce script utilise des instructions `CREATE TABLE` classiques : ne pas le réexécuter sur une base déjà initialisée.
+
+Le fichier `database/data.sql` contient des données de démonstration. Il n’est pas nécessaire pour lancer la suite automatisée de tests.
 
 ## Tests
 
@@ -140,9 +150,9 @@ Tests actuellement validés :
 - `CustomerServiceTest` : 7 tests
 - `CustomerControllerTest` : 8 tests
 
-**Total actuel : 15 tests réussis.**
+**Total actuel : 47 tests réussis (tests unitaires, contrôleur et intégration).**
 
-Les nouveaux modules devront disposer de tests adaptés. Au moins un test d'intégration sera ajouté avant la livraison finale.
+Les tests du module Order couvrent les opérations CRUD, les validations des requêtes, les transitions de statut, les erreurs métier et un test d’intégration HTTP avec vérification de la persistance en base de données.
 
 ## Utilisation de l'intelligence artificielle
 

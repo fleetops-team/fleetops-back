@@ -56,40 +56,50 @@ class OrderIntegrationTest {
                 )
         );
 
-        Map<String, Object> requestBody = Map.of(
-                "customerId", customer.getId(),
-                "totalWeight", new BigDecimal("12.50")
-        );
+        Long orderId = null;
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
+        try {
+            Map<String, Object> requestBody = Map.of(
+                    "customerId", customer.getId(),
+                    "totalWeight", new BigDecimal("12.50")
+            );
 
-        ResponseEntity<String> response = restTemplate.exchange(
-                "http://localhost:" + port + "/api/orders",
-                HttpMethod.POST,
-                new HttpEntity<>(requestBody, headers),
-                String.class
-        );
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
 
-        assertEquals(201, response.getStatusCode().value());
-        assertNotNull(response.getBody());
+            ResponseEntity<String> response = restTemplate.exchange(
+                    "http://localhost:" + port + "/api/orders",
+                    HttpMethod.POST,
+                    new HttpEntity<>(requestBody, headers),
+                    String.class
+            );
 
-        JsonNode responseJson = objectMapper.readTree(response.getBody());
+            assertEquals(201, response.getStatusCode().value());
+            assertNotNull(response.getBody());
 
-        assertTrue(responseJson.hasNonNull("id"));
-        assertEquals(customer.getId(), responseJson.get("customerId").asLong());
-        assertEquals(
-                "Integration Test Customer",
-                responseJson.get("customerName").asText()
-        );
-        assertEquals("PENDING", responseJson.get("status").asText());
-        assertEquals(
-                0,
-                new BigDecimal(responseJson.get("totalWeight").asText())
-                        .compareTo(new BigDecimal("12.50"))
-        );
+            JsonNode responseJson = objectMapper.readTree(response.getBody());
 
-        Long orderId = responseJson.get("id").asLong();
-        assertTrue(orderRepository.findById(orderId).isPresent());
+            assertTrue(responseJson.hasNonNull("id"));
+            assertEquals(customer.getId(), responseJson.get("customerId").asLong());
+            assertEquals(
+                    "Integration Test Customer",
+                    responseJson.get("customerName").asText()
+            );
+            assertEquals("PENDING", responseJson.get("status").asText());
+            assertEquals(
+                    0,
+                    new BigDecimal(responseJson.get("totalWeight").asText())
+                            .compareTo(new BigDecimal("12.50"))
+            );
+
+            orderId = responseJson.get("id").asLong();
+            assertTrue(orderRepository.findById(orderId).isPresent());
+        } finally {
+            if (orderId != null) {
+                orderRepository.deleteById(orderId);
+            }
+
+            customerRepository.deleteById(customer.getId());
+        }
     }
 }

@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -22,12 +23,19 @@ public class OrderService {
     private static final Set<String> ALLOWED_STATUSES =
             Set.of("PENDING", "CONFIRMED", "CANCELLED");
 
+    private static final Map<String, Set<String>> ALLOWED_TRANSITIONS = Map.of(
+            "PENDING", Set.of("CONFIRMED", "CANCELLED"),
+            "CONFIRMED", Set.of("CANCELLED"),
+            "CANCELLED", Set.of()
+    );
+
     private final OrderRepository orderRepository;
     private final CustomerRepository customerRepository;
 
     public OrderService(
             OrderRepository orderRepository,
-            CustomerRepository customerRepository) {
+            CustomerRepository customerRepository
+    ) {
         this.orderRepository = orderRepository;
         this.customerRepository = customerRepository;
     }
@@ -71,28 +79,52 @@ public class OrderService {
 
         if (status == null || !ALLOWED_STATUSES.contains(status)) {
             throw new IllegalArgumentException(
-                    "Status must be PENDING, CONFIRMED or CANCELLED");
+                    "Status must be PENDING, CONFIRMED or CANCELLED"
+            );
+        }
+
+        String currentStatus = order.getStatus();
+
+        if (currentStatus == null
+                || !ALLOWED_TRANSITIONS
+                        .getOrDefault(currentStatus, Set.of())
+                        .contains(status)) {
+            throw new IllegalArgumentException(
+                    "Transition from " + currentStatus + " to " + status
+                            + " is not allowed"
+            );
         }
 
         order.setStatus(status);
+
         return toResponse(orderRepository.save(order));
     }
 
     public void deleteById(Long id) {
         Order order = getOrder(id);
+
+        if (orderRepository.hasDelivery(id)) {
+            throw new IllegalArgumentException(
+                    "Cannot delete order with id " + id
+                            + " because it is linked to a delivery"
+            );
+        }
+
         orderRepository.delete(order);
     }
 
     private Order getOrder(Long id) {
         return orderRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Order with id " + id + " not found"));
+                        "Order with id " + id + " not found"
+                ));
     }
 
     private Customer getCustomer(Long customerId) {
         return customerRepository.findById(customerId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Customer with id " + customerId + " not found"));
+                        "Customer with id " + customerId + " not found"
+                ));
     }
 
     private OrderResponse toResponse(Order order) {

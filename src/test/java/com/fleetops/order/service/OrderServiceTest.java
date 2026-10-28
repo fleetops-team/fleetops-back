@@ -63,7 +63,6 @@ class OrderServiceTest {
     void shouldFindAllOrders() {
         Customer customer = createCustomer();
         Order order = createOrder(customer);
-
         when(orderRepository.findAll()).thenReturn(List.of(order));
 
         List<OrderResponse> responses = orderService.findAll();
@@ -80,7 +79,6 @@ class OrderServiceTest {
     void shouldFindOrderById() {
         Customer customer = createCustomer();
         Order order = createOrder(customer);
-
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
         OrderResponse response = orderService.findById(10L);
@@ -151,7 +149,6 @@ class OrderServiceTest {
     void shouldUpdateOrder() {
         Customer customer = createCustomer();
         Order existingOrder = createOrder(customer);
-
         UpdateOrderRequest request = new UpdateOrderRequest(
                 1L,
                 new BigDecimal("30.00")
@@ -167,6 +164,7 @@ class OrderServiceTest {
         assertEquals(10L, response.id());
         assertEquals(new BigDecimal("30.00"), response.totalWeight());
         assertEquals("PENDING", response.status());
+        verify(orderRepository).save(existingOrder);
     }
 
     @Test
@@ -184,13 +182,35 @@ class OrderServiceTest {
         );
 
         assertEquals("Order with id 999 not found", exception.getMessage());
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void shouldThrowExceptionWhenUpdatingOrderWithUnknownCustomer() {
+        Customer customer = createCustomer();
+        Order order = createOrder(customer);
+
+        UpdateOrderRequest request = new UpdateOrderRequest(
+                999L,
+                new BigDecimal("30.00")
+        );
+
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+        when(customerRepository.findById(999L)).thenReturn(Optional.empty());
+
+        ResourceNotFoundException exception = assertThrows(
+                ResourceNotFoundException.class,
+                () -> orderService.update(10L, request)
+        );
+
+        assertEquals("Customer with id 999 not found", exception.getMessage());
+        verify(orderRepository, never()).save(any(Order.class));
     }
 
     @Test
     void shouldUpdateOrderStatus() {
         Customer customer = createCustomer();
         Order order = createOrder(customer);
-
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -201,10 +221,52 @@ class OrderServiceTest {
     }
 
     @Test
+    void shouldAllowPendingOrderToBeCancelled() {
+        Customer customer = createCustomer();
+        Order order = createOrder(customer);
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+        when(orderRepository.save(any(Order.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        OrderResponse response = orderService.updateStatus(10L, "CANCELLED");
+
+        assertEquals("CANCELLED", response.status());
+    }
+
+    @Test
+    void shouldRejectTransitionFromCancelledToConfirmed() {
+        Customer customer = createCustomer();
+        Order order = createOrder(customer);
+        order.setStatus("CANCELLED");
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> orderService.updateStatus(10L, "CONFIRMED")
+        );
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
+    void shouldRejectTransitionFromCancelledToPending() {
+        Customer customer = createCustomer();
+        Order order = createOrder(customer);
+        order.setStatus("CANCELLED");
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> orderService.updateStatus(10L, "PENDING")
+        );
+
+        verify(orderRepository, never()).save(any(Order.class));
+    }
+
+    @Test
     void shouldRejectInvalidOrderStatus() {
         Customer customer = createCustomer();
         Order order = createOrder(customer);
-
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
         assertThrows(
@@ -216,15 +278,38 @@ class OrderServiceTest {
     }
 
     @Test
-    void shouldDeleteOrder() {
+    void shouldDeleteOrderWhenItHasNoDelivery() {
         Customer customer = createCustomer();
         Order order = createOrder(customer);
 
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+        when(orderRepository.hasDelivery(10L)).thenReturn(false);
 
         orderService.deleteById(10L);
 
+        verify(orderRepository).hasDelivery(10L);
         verify(orderRepository).delete(order);
+    }
+
+    @Test
+    void shouldRejectDeletingOrderLinkedToDelivery() {
+        Customer customer = createCustomer();
+        Order order = createOrder(customer);
+
+        when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
+        when(orderRepository.hasDelivery(10L)).thenReturn(true);
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> orderService.deleteById(10L)
+        );
+
+        assertEquals(
+                "Cannot delete order with id 10 because it is linked to a delivery",
+                exception.getMessage()
+        );
+        verify(orderRepository).hasDelivery(10L);
+        verify(orderRepository, never()).delete(any(Order.class));
     }
 
     @Test
@@ -237,6 +322,7 @@ class OrderServiceTest {
         );
 
         assertEquals("Order with id 999 not found", exception.getMessage());
+        verify(orderRepository, never()).hasDelivery(any());
         verify(orderRepository, never()).delete(any(Order.class));
     }
 }
