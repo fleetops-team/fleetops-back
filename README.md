@@ -27,7 +27,7 @@ Les échanges avec le frontend Angular s'effectuent via des API REST et des DTO.
 | Module | Responsable | Statut |
 |---|---|---|
 | Customer | Yousra | CRUD développé et testé |
-| Order | Adam | CRUD développé, règles de transition de statut et validations implémentés ; tests unitaires, contrôleur et intégration |
+| Order | Adam | CRUD développé, règles de transition de statut, validations et tests unitaires, contrôleur et intégration |
 | Delivery | Aya | Structure et TODO préparés |
 | Driver | Diarra | Structure et TODO préparés |
 | Vehicle | Diarra | Structure et TODO préparés |
@@ -74,7 +74,7 @@ mvn spring-boot:run
 mvn clean test
 ```
 
-La suite complète de tests comprend 47 tests réussis, incluant les tests Customer et Order ainsi qu’un test d’intégration HTTP.
+La dernière exécution validée de la suite complète comprend **47 tests réussis, 0 échec et 0 erreur**, incluant les tests Customer et Order ainsi qu'un test d'intégration HTTP.
 
 ## Structure du projet
 
@@ -92,11 +92,10 @@ src/
 │   └── resources/
 └── test/java/com/fleetops/
     ├── customer/
-
     └── order/
 ```
 
-Chaque module métier suit l'organisation :
+Chaque module métier suit l'organisation suivante :
 
 - `controller` : endpoints REST
 - `dto` : données d'entrée et de sortie
@@ -120,6 +119,29 @@ Base URL : `/api/customers`
 
 Un fichier `customer-test.http` est disponible pour tester les requêtes HTTP.
 
+### Order — Fonctionnalité développée
+
+Base URL : `/api/orders`
+
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | `/api/orders` | Lister les commandes |
+| GET | `/api/orders/{id}` | Consulter une commande |
+| POST | `/api/orders` | Créer une commande |
+| PUT | `/api/orders/{id}` | Modifier une commande |
+| PATCH | `/api/orders/{id}/status` | Modifier le statut d'une commande |
+| DELETE | `/api/orders/{id}` | Supprimer une commande selon les règles métier |
+
+Le module Order comprend la validation des requêtes, la vérification de l'existence du client associé, la gestion des transitions de statut et le contrôle de la suppression des commandes liées à une livraison.
+
+Les transitions de statut autorisées sont :
+
+- `PENDING` → `CONFIRMED`
+- `PENDING` → `CANCELLED`
+- `CONFIRMED` → `CANCELLED`
+
+Une commande `CANCELLED` ne peut pas être réactivée. Une commande liée à une livraison ne peut pas être supprimée.
+
 Les API des autres modules seront documentées au fur et à mesure de leur implémentation.
 
 ## Base de données
@@ -131,28 +153,44 @@ Le dossier `database/` contient les scripts SQL du projet :
 - `schema.sql`
 - `data.sql`
 
-### Base de test pour l’intégration
+### Base de test pour l'intégration
 
 Le test `OrderIntegrationTest` utilise une base PostgreSQL dédiée nommée `fleetops_test`, accessible sur le port `5433`.
 
-La base doit exister et son schéma doit être initialisé avant l’exécution des tests. La propriété `spring.jpa.hibernate.ddl-auto=validate` vérifie le schéma existant sans créer les tables.
+La base doit exister et son schéma doit être initialisé avant l'exécution des tests. La propriété `spring.jpa.hibernate.ddl-auto=validate` vérifie le schéma existant sans créer les tables.
 
-Pour une nouvelle installation, créer une base vide `fleetops_test`, puis initialiser son schéma avec `database/schema.sql` après avoir vérifié sa compatibilité avec les entités JPA présentes. Ce script utilise des instructions `CREATE TABLE` classiques : ne pas le réexécuter sur une base déjà initialisée.
+Pour une nouvelle installation, créer une base vide `fleetops_test`, puis initialiser son schéma avec `database/schema.sql` après avoir vérifié sa compatibilité avec les entités JPA présentes.
 
-Le fichier `database/data.sql` contient des données de démonstration. Il n’est pas nécessaire pour lancer la suite automatisée de tests.
+Ce script utilise des instructions `CREATE TABLE` classiques : ne pas le réexécuter sur une base déjà initialisée.
+
+Le fichier `database/data.sql` contient des données de démonstration. Il n'est pas nécessaire pour lancer la suite automatisée de tests.
 
 ## Tests
 
 Le projet utilise JUnit 5, Mockito et les outils de test Spring.
 
-Tests actuellement validés :
+### Tests actuellement validés
 
-- `CustomerServiceTest` : 7 tests
-- `CustomerControllerTest` : 8 tests
+| Classe de test | Nombre de tests |
+|---|---:|
+| `CustomerServiceTest` | 7 |
+| `CustomerControllerTest` | 8 |
+| `OrderServiceTest` | 16 |
+| `OrderControllerTest` | 15 |
+| `OrderIntegrationTest` | 1 |
+| **Total** | **47** |
 
-**Total actuel : 47 tests réussis (tests unitaires, contrôleur et intégration).**
+**Résultat de la dernière exécution : 47 tests réussis, 0 échec et 0 erreur.**
 
-Les tests du module Order couvrent les opérations CRUD, les validations des requêtes, les transitions de statut, les erreurs métier et un test d’intégration HTTP avec vérification de la persistance en base de données.
+Les tests du module Order couvrent les opérations CRUD, les validations des requêtes, les transitions de statut, les erreurs métier et la persistance en base de données via HTTP.
+
+Pour exécuter l'ensemble des tests :
+
+```bash
+mvn clean test
+```
+
+Le test d'intégration nécessite une base PostgreSQL `fleetops_test` correctement initialisée.
 
 ## Utilisation de l'intelligence artificielle
 
