@@ -1,44 +1,81 @@
 package com.fleetops.delivery.controller;
 
-// =====================================================
-// FLEETOPS — DELIVERY
-// Responsable : Aya
-// Frontend Angular : deliveries
-// =====================================================
+import com.fleetops.delivery.dto.AssignDeliveryRequest;
+import com.fleetops.delivery.dto.ChangeDeliveryStatusRequest;
+import com.fleetops.delivery.dto.CreateDeliveryRequest;
+import com.fleetops.delivery.dto.DeliveryResponse;
+import com.fleetops.delivery.dto.UpdateDeliveryRequest;
+import com.fleetops.delivery.entity.DeliveryStatus;
+import com.fleetops.delivery.service.DeliveryService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-// TODO [Aya] : Implémenter DeliveryController.java
-// Champs métier proposés : id, order, driver, vehicle, status, scheduledDate, deliveredAt
+import java.util.List;
 
-// TODO [Aya] : Créer les endpoints REST GET, POST, PUT et DELETE selon les besoins.
-// TODO [Aya] : Utiliser les DTO et la validation @Valid.
-// TODO [Aya] : Respecter les conventions HTTP et les codes de réponse.
+@RestController
+@RequestMapping("/api/deliveries")
+public class DeliveryController {
 
-// Fonctionnalités du module :
-// TODO 1 : Créer une livraison associée à une commande.
-// TODO 2 : Lister et consulter les livraisons.
-// TODO 3 : Affecter un chauffeur et un véhicule disponibles.
-// TODO 4 : Gérer les statuts PLANNED, IN_PROGRESS, DELIVERED, FAILED.
-// TODO 5 : Enregistrer la date de livraison effective.
-// TODO 6 : Consulter les livraisons par chauffeur.
+    private final DeliveryService deliveryService;
 
-// TODO [Aya] : Ajouter les tests adaptés.
-// TODO [Aya] : Connecter et tester la page Angular deliveries.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Aya
-// Fichier actuel : delivery/controller/DeliveryController.java
+    public DeliveryController(DeliveryService deliveryService) {
+        this.deliveryService = deliveryService;
+    }
 
-// TODO [Aya] : Créer les endpoints REST.
-// TODO [Aya] : Utiliser les DTO et @Valid.
-// TODO [Aya] : Retourner les codes HTTP appropriés.
-// TODO [Aya] : Écrire les tests des endpoints.
+    @GetMapping
+    public ResponseEntity<List<DeliveryResponse>> getAllDeliveries(
+            @RequestParam(required = false) Long driverId,
+            @RequestParam(required = false) DeliveryStatus status
+    ) {
+        return ResponseEntity.ok(deliveryService.findAll(driverId, status));
+    }
 
-// TESTS DES ENDPOINTS À CRÉER :
-// src/test/java/com/fleetops/delivery/controller/DeliveryControllerTest.java
-// TODO : Tester GET (200 et 404).
-// TODO : Tester POST (201 et 400).
-// TODO : Tester PUT (200 et 404).
-// TODO : Tester DELETE (204 et 404).
+    @GetMapping("/{id}")
+    public ResponseEntity<DeliveryResponse> getDeliveryById(@PathVariable Long id) {
+        return ResponseEntity.ok(deliveryService.findById(id));
+    }
 
-// FRONTEND ANGULAR :
-// TODO [Aya] : Développer la page deliveries.
-// TODO [Aya] : Connecter les formulaires et listes aux endpoints REST.
+    @PostMapping
+    public ResponseEntity<DeliveryResponse> createDelivery(
+            @Valid @RequestBody CreateDeliveryRequest request
+    ) {
+        DeliveryResponse createdDelivery = deliveryService.create(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(createdDelivery);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<DeliveryResponse> updateDeliverySchedule(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateDeliveryRequest request
+    ) {
+        return ResponseEntity.ok(deliveryService.updateSchedule(id, request));
+    }
+
+    @PutMapping("/{id}/assignment")
+    public ResponseEntity<DeliveryResponse> assignDriverAndVehicle(
+            @PathVariable Long id,
+            @Valid @RequestBody AssignDeliveryRequest request
+    ) {
+        return ResponseEntity.ok(deliveryService.assign(id, request));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<DeliveryResponse> changeDeliveryStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody ChangeDeliveryStatusRequest request
+    ) {
+        return ResponseEntity.ok(deliveryService.changeStatus(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteDelivery(@PathVariable Long id) {
+        deliveryService.deleteById(id);
+
+        return ResponseEntity.noContent().build();
+    }
+}
