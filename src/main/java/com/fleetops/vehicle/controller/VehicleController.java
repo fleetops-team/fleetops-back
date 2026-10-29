@@ -1,43 +1,73 @@
 package com.fleetops.vehicle.controller;
 
-// =====================================================
-// FLEETOPS — VEHICLE
-// Responsable : Diarra
-// Frontend Angular : vehicles
-// =====================================================
+import com.fleetops.vehicle.dto.CreateVehicleRequest;
+import com.fleetops.vehicle.dto.UpdateVehicleRequest;
+import com.fleetops.vehicle.dto.UpdateVehicleStatusRequest;
+import com.fleetops.vehicle.dto.VehicleResponse;
+import com.fleetops.vehicle.service.VehicleService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-// TODO [Diarra] : Implémenter VehicleController.java
-// Champs métier proposés : id, registrationNumber, model, capacity, available
+import java.util.List;
 
-// TODO [Diarra] : Créer les endpoints REST GET, POST, PUT et DELETE selon les besoins.
-// TODO [Diarra] : Utiliser les DTO et la validation @Valid.
-// TODO [Diarra] : Respecter les conventions HTTP et les codes de réponse.
+@RestController
+@RequestMapping("/api/vehicles")
+public class VehicleController {
 
-// Fonctionnalités du module :
-// TODO 1 : Créer un véhicule.
-// TODO 2 : Lister et consulter les véhicules.
-// TODO 3 : Modifier les informations d'un véhicule.
-// TODO 4 : Gérer la disponibilité d'un véhicule.
-// TODO 5 : Supprimer un véhicule selon les règles métier.
+    private final VehicleService vehicleService;
 
-// TODO [Diarra] : Ajouter les tests adaptés.
-// TODO [Diarra] : Connecter et tester la page Angular vehicles.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Diarra
-// Fichier actuel : vehicle/controller/VehicleController.java
+    public VehicleController(VehicleService vehicleService) {
+        this.vehicleService = vehicleService;
+    }
 
-// TODO [Diarra] : Créer les endpoints REST.
-// TODO [Diarra] : Utiliser les DTO et @Valid.
-// TODO [Diarra] : Retourner les codes HTTP appropriés.
-// TODO [Diarra] : Écrire les tests des endpoints.
+    @GetMapping
+    public ResponseEntity<List<VehicleResponse>> getAllVehicles() {
+        return ResponseEntity.ok(vehicleService.findAll());
+    }
 
-// TESTS DES ENDPOINTS À CRÉER :
-// src/test/java/com/fleetops/vehicle/controller/VehicleControllerTest.java
-// TODO : Tester GET (200 et 404).
-// TODO : Tester POST (201 et 400).
-// TODO : Tester PUT (200 et 404).
-// TODO : Tester DELETE (204 et 404).
+    @GetMapping("/available")
+    public ResponseEntity<List<VehicleResponse>> getAvailableVehicles() {
+        return ResponseEntity.ok(vehicleService.findAvailable());
+    }
 
-// FRONTEND ANGULAR :
-// TODO [Diarra] : Développer la page vehicles.
-// TODO [Diarra] : Connecter les formulaires et listes aux endpoints REST.
+    @GetMapping("/{id}")
+    public ResponseEntity<VehicleResponse> getVehicleById(@PathVariable Long id) {
+        return ResponseEntity.ok(vehicleService.findById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<VehicleResponse> createVehicle(
+            @Valid @RequestBody CreateVehicleRequest request
+    ) {
+        VehicleResponse createdVehicle = vehicleService.create(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(createdVehicle);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<VehicleResponse> updateVehicle(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateVehicleRequest request
+    ) {
+        return ResponseEntity.ok(vehicleService.update(id, request));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<VehicleResponse> updateVehicleStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateVehicleStatusRequest request
+    ) {
+        return ResponseEntity.ok(vehicleService.updateStatus(id, request.status()));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteVehicle(@PathVariable Long id) {
+        vehicleService.deleteById(id);
+
+        return ResponseEntity.noContent().build();
+    }
+}

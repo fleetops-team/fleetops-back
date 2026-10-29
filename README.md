@@ -29,8 +29,8 @@ Les échanges avec le frontend Angular s'effectuent via des API REST et des DTO.
 | Customer | Yousra | CRUD développé et testé |
 | Order | Adam | CRUD développé, règles de transition de statut, validations et tests unitaires, contrôleur et intégration |
 | Delivery | Aya | Structure et TODO préparés |
-| Driver | Diarra | Structure et TODO préparés |
-| Vehicle | Diarra | Structure et TODO préparés |
+| Driver | Diarra | CRUD développé et testé |
+| Vehicle | Diarra | CRUD développé et testé |
 | Incident | Yousra | Structure et TODO préparés |
 
 La répartition détaillée est disponible dans [BACKEND_TASKS.md](BACKEND_TASKS.md).
@@ -74,6 +74,7 @@ mvn spring-boot:run
 mvn clean test
 ```
 
+Le projet dispose de 72 tests (unitaires, contrôleurs et intégration) validés avec Java 17. Les tests d'intégration utilisent une base H2 en mémoire et ne nécessitent pas Docker.
 La dernière exécution validée de la suite complète comprend **47 tests réussis, 0 échec et 0 erreur**, incluant les tests Customer et Order ainsi qu'un test d'intégration HTTP.
 
 ## Structure du projet
@@ -119,6 +120,35 @@ Base URL : `/api/customers`
 
 Un fichier `customer-test.http` est disponible pour tester les requêtes HTTP.
 
+### Driver — Fonctionnalité développée
+
+Base URL : /api/drivers
+
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | /api/drivers | Lister les chauffeurs actifs |
+| GET | /api/drivers/available | Lister les chauffeurs disponibles |
+| GET | /api/drivers/{id} | Consulter un chauffeur |
+| POST | /api/drivers | Créer un chauffeur |
+| PUT | /api/drivers/{id} | Modifier un chauffeur |
+| PATCH | /api/drivers/{id}/availability | Modifier la disponibilité |
+| DELETE | /api/drivers/{id} | Supprimer un chauffeur (suppression logique) |
+
+### Vehicle — Fonctionnalité développée
+
+Base URL : /api/vehicles
+
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | /api/vehicles | Lister les véhicules actifs |
+| GET | /api/vehicles/available | Lister les véhicules disponibles |
+| GET | /api/vehicles/{id} | Consulter un véhicule |
+| POST | /api/vehicles | Créer un véhicule |
+| PUT | /api/vehicles/{id} | Modifier un véhicule |
+| PATCH | /api/vehicles/{id}/status | Modifier le statut (AVAILABLE, IN_USE, MAINTENANCE) |
+| DELETE | /api/vehicles/{id} | Supprimer un véhicule (suppression logique) |
+
+Règles communes : un permis (Driver) ou une immatriculation (Vehicle) déjà utilisé retourne une erreur 409. Une ressource introuvable ou supprimée retourne une erreur 404. La suppression met le champ active à false afin de préserver les routes existantes.
 ### Order — Fonctionnalité développée
 
 Base URL : `/api/orders`
@@ -216,6 +246,18 @@ Le module Incident est prévu comme cas d'utilisation du Skill.
 - Vérifications et corrections humaines
 - Tests réalisés
 - Avantages et limites observés
+
+### Modules Driver et Vehicle (Diarra)
+
+Outil utilisé : Claude (assistant IA). Le contenu du Skill spring-backend-feature et les fichiers du module Customer lui ont été fournis comme référence.
+
+Fonctionnalités assistées : entités, repositories, DTO (records avec Jakarta Validation), services, contrôleurs REST, tests unitaires (JUnit 5, Mockito, MockMvc) et test d'intégration (H2).
+
+Conventions du Skill appliquées : architecture en couches, DTO sans exposition des entités JPA, réutilisation de ResourceNotFoundException et de GlobalExceptionHandler, codes HTTP REST, tests de réussite et d'erreur, exécution de mvn test avant chaque commit.
+
+Vérifications humaines : alignement des entités sur schema.sql, exécution des 72 tests, relecture du code, ajout de DuplicateResourceException et d'un handler 409 dans le package common.
+
+Limites observées : Java 25 incompatible avec Mockito (Java 17 requis) ; les tests d'intégration utilisent H2 et non PostgreSQL, donc le démarrage complet avec PostgreSQL doit être validé séparément.
 
 ## Organisation GitHub
 
