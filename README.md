@@ -27,10 +27,10 @@ Les échanges avec le frontend Angular s'effectuent via des API REST et des DTO.
 | Module | Responsable | Statut |
 |---|---|---|
 | Customer | Yousra | CRUD développé et testé |
-| Order | Adam | Structure et TODO préparés |
+| Order | Adam | CRUD développé, règles de transition de statut, validations et tests unitaires, contrôleur et intégration |
 | Delivery | Aya | Structure et TODO préparés |
-| Driver | Diarra | Structure et TODO préparés |
-| Vehicle | Diarra | Structure et TODO préparés |
+| Driver | Diarra | CRUD développé et testé |
+| Vehicle | Diarra | CRUD développé et testé |
 | Incident | Yousra | Structure et TODO préparés |
 
 La répartition détaillée est disponible dans [BACKEND_TASKS.md](BACKEND_TASKS.md).
@@ -74,7 +74,8 @@ mvn spring-boot:run
 mvn clean test
 ```
 
-Le module Customer dispose actuellement de 15 tests unitaires et de contrôleur validés avec Java 17.
+Le projet dispose de 72 tests (unitaires, contrôleurs et intégration) validés avec Java 17. Les tests d'intégration utilisent une base H2 en mémoire et ne nécessitent pas Docker.
+La dernière exécution validée de la suite complète comprend **47 tests réussis, 0 échec et 0 erreur**, incluant les tests Customer et Order ainsi qu'un test d'intégration HTTP.
 
 ## Structure du projet
 
@@ -91,10 +92,11 @@ src/
 │   │   └── incident/
 │   └── resources/
 └── test/java/com/fleetops/
-    └── customer/
+    ├── customer/
+    └── order/
 ```
 
-Chaque module métier suit l'organisation :
+Chaque module métier suit l'organisation suivante :
 
 - `controller` : endpoints REST
 - `dto` : données d'entrée et de sortie
@@ -118,6 +120,58 @@ Base URL : `/api/customers`
 
 Un fichier `customer-test.http` est disponible pour tester les requêtes HTTP.
 
+### Driver — Fonctionnalité développée
+
+Base URL : /api/drivers
+
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | /api/drivers | Lister les chauffeurs actifs |
+| GET | /api/drivers/available | Lister les chauffeurs disponibles |
+| GET | /api/drivers/{id} | Consulter un chauffeur |
+| POST | /api/drivers | Créer un chauffeur |
+| PUT | /api/drivers/{id} | Modifier un chauffeur |
+| PATCH | /api/drivers/{id}/availability | Modifier la disponibilité |
+| DELETE | /api/drivers/{id} | Supprimer un chauffeur (suppression logique) |
+
+### Vehicle — Fonctionnalité développée
+
+Base URL : /api/vehicles
+
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | /api/vehicles | Lister les véhicules actifs |
+| GET | /api/vehicles/available | Lister les véhicules disponibles |
+| GET | /api/vehicles/{id} | Consulter un véhicule |
+| POST | /api/vehicles | Créer un véhicule |
+| PUT | /api/vehicles/{id} | Modifier un véhicule |
+| PATCH | /api/vehicles/{id}/status | Modifier le statut (AVAILABLE, IN_USE, MAINTENANCE) |
+| DELETE | /api/vehicles/{id} | Supprimer un véhicule (suppression logique) |
+
+Règles communes : un permis (Driver) ou une immatriculation (Vehicle) déjà utilisé retourne une erreur 409. Une ressource introuvable ou supprimée retourne une erreur 404. La suppression met le champ active à false afin de préserver les routes existantes.
+### Order — Fonctionnalité développée
+
+Base URL : `/api/orders`
+
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | `/api/orders` | Lister les commandes |
+| GET | `/api/orders/{id}` | Consulter une commande |
+| POST | `/api/orders` | Créer une commande |
+| PUT | `/api/orders/{id}` | Modifier une commande |
+| PATCH | `/api/orders/{id}/status` | Modifier le statut d'une commande |
+| DELETE | `/api/orders/{id}` | Supprimer une commande selon les règles métier |
+
+Le module Order comprend la validation des requêtes, la vérification de l'existence du client associé, la gestion des transitions de statut et le contrôle de la suppression des commandes liées à une livraison.
+
+Les transitions de statut autorisées sont :
+
+- `PENDING` → `CONFIRMED`
+- `PENDING` → `CANCELLED`
+- `CONFIRMED` → `CANCELLED`
+
+Une commande `CANCELLED` ne peut pas être réactivée. Une commande liée à une livraison ne peut pas être supprimée.
+
 Les API des autres modules seront documentées au fur et à mesure de leur implémentation.
 
 ## Base de données
@@ -129,20 +183,44 @@ Le dossier `database/` contient les scripts SQL du projet :
 - `schema.sql`
 - `data.sql`
 
-Les relations entre les modules seront finalisées lors de leur développement.
+### Base de test pour l'intégration
+
+Le test `OrderIntegrationTest` utilise une base PostgreSQL dédiée nommée `fleetops_test`, accessible sur le port `5433`.
+
+La base doit exister et son schéma doit être initialisé avant l'exécution des tests. La propriété `spring.jpa.hibernate.ddl-auto=validate` vérifie le schéma existant sans créer les tables.
+
+Pour une nouvelle installation, créer une base vide `fleetops_test`, puis initialiser son schéma avec `database/schema.sql` après avoir vérifié sa compatibilité avec les entités JPA présentes.
+
+Ce script utilise des instructions `CREATE TABLE` classiques : ne pas le réexécuter sur une base déjà initialisée.
+
+Le fichier `database/data.sql` contient des données de démonstration. Il n'est pas nécessaire pour lancer la suite automatisée de tests.
 
 ## Tests
 
 Le projet utilise JUnit 5, Mockito et les outils de test Spring.
 
-Tests actuellement validés :
+### Tests actuellement validés
 
-- `CustomerServiceTest` : 7 tests
-- `CustomerControllerTest` : 8 tests
+| Classe de test | Nombre de tests |
+|---|---:|
+| `CustomerServiceTest` | 7 |
+| `CustomerControllerTest` | 8 |
+| `OrderServiceTest` | 16 |
+| `OrderControllerTest` | 15 |
+| `OrderIntegrationTest` | 1 |
+| **Total** | **47** |
 
-**Total actuel : 15 tests réussis.**
+**Résultat de la dernière exécution : 47 tests réussis, 0 échec et 0 erreur.**
 
-Les nouveaux modules devront disposer de tests adaptés. Au moins un test d'intégration sera ajouté avant la livraison finale.
+Les tests du module Order couvrent les opérations CRUD, les validations des requêtes, les transitions de statut, les erreurs métier et la persistance en base de données via HTTP.
+
+Pour exécuter l'ensemble des tests :
+
+```bash
+mvn clean test
+```
+
+Le test d'intégration nécessite une base PostgreSQL `fleetops_test` correctement initialisée.
 
 ## Utilisation de l'intelligence artificielle
 
@@ -168,6 +246,18 @@ Le module Incident est prévu comme cas d'utilisation du Skill.
 - Vérifications et corrections humaines
 - Tests réalisés
 - Avantages et limites observés
+
+### Modules Driver et Vehicle (Diarra)
+
+Outil utilisé : Claude (assistant IA). Le contenu du Skill spring-backend-feature et les fichiers du module Customer lui ont été fournis comme référence.
+
+Fonctionnalités assistées : entités, repositories, DTO (records avec Jakarta Validation), services, contrôleurs REST, tests unitaires (JUnit 5, Mockito, MockMvc) et test d'intégration (H2).
+
+Conventions du Skill appliquées : architecture en couches, DTO sans exposition des entités JPA, réutilisation de ResourceNotFoundException et de GlobalExceptionHandler, codes HTTP REST, tests de réussite et d'erreur, exécution de mvn test avant chaque commit.
+
+Vérifications humaines : alignement des entités sur schema.sql, exécution des 72 tests, relecture du code, ajout de DuplicateResourceException et d'un handler 409 dans le package common.
+
+Limites observées : Java 25 incompatible avec Mockito (Java 17 requis) ; les tests d'intégration utilisent H2 et non PostgreSQL, donc le démarrage complet avec PostgreSQL doit être validé séparément.
 
 ## Organisation GitHub
 
