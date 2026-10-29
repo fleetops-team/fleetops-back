@@ -1,44 +1,106 @@
 package com.fleetops.vehicle.service;
 
-// =====================================================
-// FLEETOPS — VEHICLE
-// Responsable : Diarra
-// Frontend Angular : vehicles
-// =====================================================
+import com.fleetops.common.exception.DuplicateResourceException;
+import com.fleetops.common.exception.ResourceNotFoundException;
+import com.fleetops.vehicle.dto.CreateVehicleRequest;
+import com.fleetops.vehicle.dto.UpdateVehicleRequest;
+import com.fleetops.vehicle.dto.VehicleResponse;
+import com.fleetops.vehicle.entity.Vehicle;
+import com.fleetops.vehicle.entity.VehicleStatus;
+import com.fleetops.vehicle.repository.VehicleRepository;
+import org.springframework.stereotype.Service;
 
-// TODO [Diarra] : Implémenter VehicleService.java
-// Champs métier proposés : id, registrationNumber, model, capacity, available
+import java.util.List;
 
-// TODO [Diarra] : Implémenter les règles métier.
-// TODO [Diarra] : Utiliser le repository et les DTO.
-// TODO [Diarra] : Gérer les erreurs et écrire les tests unitaires.
+@Service
+public class VehicleService {
 
-// Fonctionnalités du module :
-// TODO 1 : Créer un véhicule.
-// TODO 2 : Lister et consulter les véhicules.
-// TODO 3 : Modifier les informations d'un véhicule.
-// TODO 4 : Gérer la disponibilité d'un véhicule.
-// TODO 5 : Supprimer un véhicule selon les règles métier.
+    private final VehicleRepository vehicleRepository;
 
-// TODO [Diarra] : Ajouter les tests adaptés.
-// TODO [Diarra] : Connecter et tester la page Angular vehicles.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Diarra
-// Fichier actuel : vehicle/service/VehicleService.java
+    public VehicleService(VehicleRepository vehicleRepository) {
+        this.vehicleRepository = vehicleRepository;
+    }
 
-// TODO [Diarra] : Implémenter les fonctionnalités CRUD.
-// TODO [Diarra] : Appliquer les règles métier du module.
-// TODO [Diarra] : Gérer les erreurs avec ResourceNotFoundException.
-// TODO [Diarra] : Écrire les tests unitaires du service.
+    public List<VehicleResponse> findAll() {
+        return vehicleRepository.findByActiveTrue()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 
-// TESTS UNITAIRES À CRÉER :
-// src/test/java/com/fleetops/vehicle/service/VehicleServiceTest.java
-// TODO : Tester la création.
-// TODO : Tester la récupération par ID.
-// TODO : Tester la modification.
-// TODO : Tester la suppression.
-// TODO : Tester les erreurs et les cas invalides.
+    public List<VehicleResponse> findAvailable() {
+        return vehicleRepository.findByStatusAndActiveTrue(VehicleStatus.AVAILABLE)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 
-// FRONTEND ANGULAR :
-// TODO [Diarra] : Développer la page vehicles.
-// TODO [Diarra] : Connecter les formulaires et listes aux endpoints REST.
+    public VehicleResponse findById(Long id) {
+        return toResponse(getActiveVehicle(id));
+    }
+
+    public VehicleResponse create(CreateVehicleRequest request) {
+        if (vehicleRepository.existsByRegistrationNumber(request.registrationNumber())) {
+            throw new DuplicateResourceException(
+                    "Vehicle with registration number " + request.registrationNumber() + " already exists"
+            );
+        }
+
+        Vehicle vehicle = new Vehicle();
+        vehicle.setRegistrationNumber(request.registrationNumber());
+        vehicle.setModel(request.model());
+        vehicle.setCapacityKg(request.capacityKg());
+        vehicle.setStatus(VehicleStatus.AVAILABLE);
+        vehicle.setActive(true);
+
+        return toResponse(vehicleRepository.save(vehicle));
+    }
+
+    public VehicleResponse update(Long id, UpdateVehicleRequest request) {
+        Vehicle vehicle = getActiveVehicle(id);
+
+        if (vehicleRepository.existsByRegistrationNumberAndIdNot(request.registrationNumber(), id)) {
+            throw new DuplicateResourceException(
+                    "Vehicle with registration number " + request.registrationNumber() + " already exists"
+            );
+        }
+
+        vehicle.setRegistrationNumber(request.registrationNumber());
+        vehicle.setModel(request.model());
+        vehicle.setCapacityKg(request.capacityKg());
+        vehicle.setStatus(request.status());
+
+        return toResponse(vehicleRepository.save(vehicle));
+    }
+
+    public VehicleResponse updateStatus(Long id, VehicleStatus status) {
+        Vehicle vehicle = getActiveVehicle(id);
+        vehicle.setStatus(status);
+
+        return toResponse(vehicleRepository.save(vehicle));
+    }
+
+    public void deleteById(Long id) {
+        Vehicle vehicle = getActiveVehicle(id);
+        vehicle.setActive(false);
+
+        vehicleRepository.save(vehicle);
+    }
+
+    private Vehicle getActiveVehicle(Long id) {
+        return vehicleRepository.findByIdAndActiveTrue(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Vehicle with id " + id + " not found"
+                ));
+    }
+
+    private VehicleResponse toResponse(Vehicle vehicle) {
+        return new VehicleResponse(
+                vehicle.getId(),
+                vehicle.getRegistrationNumber(),
+                vehicle.getModel(),
+                vehicle.getCapacityKg(),
+                vehicle.getStatus()
+        );
+    }
+}

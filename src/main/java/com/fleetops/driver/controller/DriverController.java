@@ -1,43 +1,75 @@
 package com.fleetops.driver.controller;
 
-// =====================================================
-// FLEETOPS — DRIVER
-// Responsable : Diarra
-// Frontend Angular : drivers
-// =====================================================
+import com.fleetops.driver.dto.CreateDriverRequest;
+import com.fleetops.driver.dto.DriverResponse;
+import com.fleetops.driver.dto.UpdateDriverAvailabilityRequest;
+import com.fleetops.driver.dto.UpdateDriverRequest;
+import com.fleetops.driver.service.DriverService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
-// TODO [Diarra] : Implémenter DriverController.java
-// Champs métier proposés : id, firstName, lastName, phone, licenseNumber, available
+import java.util.List;
 
-// TODO [Diarra] : Créer les endpoints REST GET, POST, PUT et DELETE selon les besoins.
-// TODO [Diarra] : Utiliser les DTO et la validation @Valid.
-// TODO [Diarra] : Respecter les conventions HTTP et les codes de réponse.
+@RestController
+@RequestMapping("/api/drivers")
+public class DriverController {
 
-// Fonctionnalités du module :
-// TODO 1 : Créer un chauffeur.
-// TODO 2 : Lister et consulter les chauffeurs.
-// TODO 3 : Modifier les informations d'un chauffeur.
-// TODO 4 : Gérer la disponibilité d'un chauffeur.
-// TODO 5 : Supprimer un chauffeur selon les règles métier.
+    private final DriverService driverService;
 
-// TODO [Diarra] : Ajouter les tests adaptés.
-// TODO [Diarra] : Connecter et tester la page Angular drivers.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Diarra
-// Fichier actuel : driver/controller/DriverController.java
+    public DriverController(DriverService driverService) {
+        this.driverService = driverService;
+    }
 
-// TODO [Diarra] : Créer les endpoints REST.
-// TODO [Diarra] : Utiliser les DTO et @Valid.
-// TODO [Diarra] : Retourner les codes HTTP appropriés.
-// TODO [Diarra] : Écrire les tests des endpoints.
+    @GetMapping
+    public ResponseEntity<List<DriverResponse>> getAllDrivers() {
+        return ResponseEntity.ok(driverService.findAll());
+    }
 
-// TESTS DES ENDPOINTS À CRÉER :
-// src/test/java/com/fleetops/driver/controller/DriverControllerTest.java
-// TODO : Tester GET (200 et 404).
-// TODO : Tester POST (201 et 400).
-// TODO : Tester PUT (200 et 404).
-// TODO : Tester DELETE (204 et 404).
+    @GetMapping("/available")
+    public ResponseEntity<List<DriverResponse>> getAvailableDrivers() {
+        return ResponseEntity.ok(driverService.findAvailable());
+    }
 
-// FRONTEND ANGULAR :
-// TODO [Diarra] : Développer la page drivers.
-// TODO [Diarra] : Connecter les formulaires et listes aux endpoints REST.
+    @GetMapping("/{id}")
+    public ResponseEntity<DriverResponse> getDriverById(@PathVariable Long id) {
+        return ResponseEntity.ok(driverService.findById(id));
+    }
+
+    @PostMapping
+    public ResponseEntity<DriverResponse> createDriver(
+            @Valid @RequestBody CreateDriverRequest request
+    ) {
+        DriverResponse createdDriver = driverService.create(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(createdDriver);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<DriverResponse> updateDriver(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateDriverRequest request
+    ) {
+        return ResponseEntity.ok(driverService.update(id, request));
+    }
+
+    @PatchMapping("/{id}/availability")
+    public ResponseEntity<DriverResponse> updateDriverAvailability(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateDriverAvailabilityRequest request
+    ) {
+        return ResponseEntity.ok(
+                driverService.updateAvailability(id, request.available())
+        );
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteDriver(@PathVariable Long id) {
+        driverService.deleteById(id);
+
+        return ResponseEntity.noContent().build();
+    }
+}

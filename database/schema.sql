@@ -120,16 +120,25 @@ CREATE TABLE deliveries (
                             id BIGSERIAL PRIMARY KEY,
                             order_id BIGINT NOT NULL UNIQUE,
                             delivery_address_id BIGINT NOT NULL,
+                            driver_id BIGINT,
+                            vehicle_id BIGINT,
                             status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
                             planned_date DATE,
                             time_window_start TIME,
                             time_window_end TIME,
+                            delivered_at TIMESTAMP,
 
                             CONSTRAINT fk_delivery_order
                                 FOREIGN KEY (order_id) REFERENCES orders(id),
 
                             CONSTRAINT fk_delivery_address
-                                FOREIGN KEY (delivery_address_id) REFERENCES addresses(id)
+                                FOREIGN KEY (delivery_address_id) REFERENCES addresses(id),
+
+                            CONSTRAINT fk_delivery_driver
+                                FOREIGN KEY (driver_id) REFERENCES drivers(id),
+
+                            CONSTRAINT fk_delivery_vehicle
+                                FOREIGN KEY (vehicle_id) REFERENCES vehicles(id)
 );
 
 -- =========================

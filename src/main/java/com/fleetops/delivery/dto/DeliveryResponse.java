@@ -1,28 +1,24 @@
 package com.fleetops.delivery.dto;
 
-// =====================================================
-// FLEETOPS — DELIVERY
-// Responsable : Aya
-// Frontend Angular : deliveries
-// =====================================================
+import com.fleetops.delivery.entity.DeliveryStatus;
 
-// TODO [Aya] : Implémenter DeliveryResponse.java
-// Champs métier proposés : id, order, driver, vehicle, status, scheduledDate, deliveredAt
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
-// TODO [Aya] : Définir les champs du DTO selon son rôle.
-// TODO [Aya] : Ajouter les validations nécessaires aux DTO de requête.
-// TODO [Aya] : Ne pas exposer directement les entités JPA.
-
-// TODO [Aya] : Ajouter les tests adaptés.
-// TODO [Aya] : Connecter et tester la page Angular deliveries.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Aya
-// Fichier actuel : delivery/dto/DeliveryResponse.java
-
-// TODO [Aya] : Définir les données de création, modification ou réponse.
-// TODO [Aya] : Ajouter les validations Jakarta nécessaires.
-// TODO [Aya] : Respecter les champs attendus par Angular.
-
-// FRONTEND ANGULAR :
-// TODO [Aya] : Développer la page deliveries.
-// TODO [Aya] : Connecter les formulaires et listes aux endpoints REST.
+public record DeliveryResponse(
+        Long id,
+        Long orderId,
+        String customerName,
+        Long deliveryAddressId,
+        Long driverId,
+        String driverName,
+        Long vehicleId,
+        String vehicleRegistrationNumber,
+        DeliveryStatus status,
+        LocalDate plannedDate,
+        LocalTime timeWindowStart,
+        LocalTime timeWindowEnd,
+        LocalDateTime deliveredAt
+) {
+}

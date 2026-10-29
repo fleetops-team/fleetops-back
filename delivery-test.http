@@ -1,0 +1,113 @@
+### Lister toutes les livraisons
+GET http://localhost:8080/api/deliveries
+
+###
+### Filtrer par chauffeur
+GET http://localhost:8080/api/deliveries?driverId=1
+
+###
+### Filtrer par statut
+GET http://localhost:8080/api/deliveries?status=PLANNED
+
+###
+### Consulter une livraison
+GET http://localhost:8080/api/deliveries/1
+
+###
+### Livraison introuvable (404)
+GET http://localhost:8080/api/deliveries/999
+
+###
+### Créer une livraison (la commande doit être CONFIRMED et sans livraison)
+POST http://localhost:8080/api/deliveries
+Content-Type: application/json
+
+{
+  "orderId": 4,
+  "plannedDate": "2026-12-01",
+  "timeWindowStart": "09:00",
+  "timeWindowEnd": "11:00"
+}
+
+###
+### Données invalides (400)
+POST http://localhost:8080/api/deliveries
+Content-Type: application/json
+
+{
+  "plannedDate": "2026-12-01",
+  "timeWindowStart": "11:00",
+  "timeWindowEnd": "09:00"
+}
+
+###
+### Affecter un chauffeur et un véhicule disponibles (PENDING -> PLANNED)
+PUT http://localhost:8080/api/deliveries/3/assignment
+Content-Type: application/json
+
+{
+  "driverId": 1,
+  "vehicleId": 2
+}
+
+###
+### Chauffeur indisponible (409) : le chauffeur 3 est indisponible dans data.sql
+PUT http://localhost:8080/api/deliveries/3/assignment
+Content-Type: application/json
+
+{
+  "driverId": 3,
+  "vehicleId": 1
+}
+
+###
+### Véhicule en maintenance (409) : le véhicule 3 est en maintenance dans data.sql
+PUT http://localhost:8080/api/deliveries/3/assignment
+Content-Type: application/json
+
+{
+  "driverId": 1,
+  "vehicleId": 3
+}
+
+###
+### Démarrer la livraison (PLANNED -> IN_PROGRESS)
+PATCH http://localhost:8080/api/deliveries/1/status
+Content-Type: application/json
+
+{
+  "status": "IN_PROGRESS"
+}
+
+###
+### Enregistrer la livraison effective (IN_PROGRESS -> DELIVERED)
+PATCH http://localhost:8080/api/deliveries/1/status
+Content-Type: application/json
+
+{
+  "status": "DELIVERED"
+}
+
+###
+### Transition interdite (409) : PENDING -> DELIVERED
+PATCH http://localhost:8080/api/deliveries/3/status
+Content-Type: application/json
+
+{
+  "status": "DELIVERED"
+}
+
+###
+### Modifier la date et le créneau
+PUT http://localhost:8080/api/deliveries/3
+Content-Type: application/json
+
+{
+  "plannedDate": "2026-12-02",
+  "timeWindowStart": "14:00",
+  "timeWindowEnd": "16:00"
+}
+
+###
+### Supprimer une livraison
+DELETE http://localhost:8080/api/deliveries/3

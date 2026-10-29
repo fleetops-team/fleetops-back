@@ -1,44 +1,109 @@
 package com.fleetops.driver.service;
 
-// =====================================================
-// FLEETOPS — DRIVER
-// Responsable : Diarra
-// Frontend Angular : drivers
-// =====================================================
+import com.fleetops.common.exception.DuplicateResourceException;
+import com.fleetops.common.exception.ResourceNotFoundException;
+import com.fleetops.driver.dto.CreateDriverRequest;
+import com.fleetops.driver.dto.DriverResponse;
+import com.fleetops.driver.dto.UpdateDriverRequest;
+import com.fleetops.driver.entity.Driver;
+import com.fleetops.driver.repository.DriverRepository;
+import org.springframework.stereotype.Service;
 
-// TODO [Diarra] : Implémenter DriverService.java
-// Champs métier proposés : id, firstName, lastName, phone, licenseNumber, available
+import java.util.List;
 
-// TODO [Diarra] : Implémenter les règles métier.
-// TODO [Diarra] : Utiliser le repository et les DTO.
-// TODO [Diarra] : Gérer les erreurs et écrire les tests unitaires.
+@Service
+public class DriverService {
 
-// Fonctionnalités du module :
-// TODO 1 : Créer un chauffeur.
-// TODO 2 : Lister et consulter les chauffeurs.
-// TODO 3 : Modifier les informations d'un chauffeur.
-// TODO 4 : Gérer la disponibilité d'un chauffeur.
-// TODO 5 : Supprimer un chauffeur selon les règles métier.
+    private final DriverRepository driverRepository;
 
-// TODO [Diarra] : Ajouter les tests adaptés.
-// TODO [Diarra] : Connecter et tester la page Angular drivers.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Diarra
-// Fichier actuel : driver/service/DriverService.java
+    public DriverService(DriverRepository driverRepository) {
+        this.driverRepository = driverRepository;
+    }
 
-// TODO [Diarra] : Implémenter les fonctionnalités CRUD.
-// TODO [Diarra] : Appliquer les règles métier du module.
-// TODO [Diarra] : Gérer les erreurs avec ResourceNotFoundException.
-// TODO [Diarra] : Écrire les tests unitaires du service.
+    public List<DriverResponse> findAll() {
+        return driverRepository.findByActiveTrue()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 
-// TESTS UNITAIRES À CRÉER :
-// src/test/java/com/fleetops/driver/service/DriverServiceTest.java
-// TODO : Tester la création.
-// TODO : Tester la récupération par ID.
-// TODO : Tester la modification.
-// TODO : Tester la suppression.
-// TODO : Tester les erreurs et les cas invalides.
+    public List<DriverResponse> findAvailable() {
+        return driverRepository.findByAvailableTrueAndActiveTrue()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 
-// FRONTEND ANGULAR :
-// TODO [Diarra] : Développer la page drivers.
-// TODO [Diarra] : Connecter les formulaires et listes aux endpoints REST.
+    public DriverResponse findById(Long id) {
+        return toResponse(getActiveDriver(id));
+    }
+
+    public DriverResponse create(CreateDriverRequest request) {
+        if (driverRepository.existsByLicenseNumber(request.licenseNumber())) {
+            throw new DuplicateResourceException(
+                    "Driver with license number " + request.licenseNumber() + " already exists"
+            );
+        }
+
+        Driver driver = new Driver();
+        driver.setFirstName(request.firstName());
+        driver.setLastName(request.lastName());
+        driver.setPhone(request.phone());
+        driver.setLicenseNumber(request.licenseNumber());
+        driver.setAvailable(true);
+        driver.setActive(true);
+
+        return toResponse(driverRepository.save(driver));
+    }
+
+    public DriverResponse update(Long id, UpdateDriverRequest request) {
+        Driver driver = getActiveDriver(id);
+
+        if (driverRepository.existsByLicenseNumberAndIdNot(request.licenseNumber(), id)) {
+            throw new DuplicateResourceException(
+                    "Driver with license number " + request.licenseNumber() + " already exists"
+            );
+        }
+
+        driver.setFirstName(request.firstName());
+        driver.setLastName(request.lastName());
+        driver.setPhone(request.phone());
+        driver.setLicenseNumber(request.licenseNumber());
+        driver.setAvailable(request.available());
+
+        return toResponse(driverRepository.save(driver));
+    }
+
+    public DriverResponse updateAvailability(Long id, boolean available) {
+        Driver driver = getActiveDriver(id);
+        driver.setAvailable(available);
+
+        return toResponse(driverRepository.save(driver));
+    }
+
+    public void deleteById(Long id) {
+        Driver driver = getActiveDriver(id);
+        driver.setActive(false);
+        driver.setAvailable(false);
+
+        driverRepository.save(driver);
+    }
+
+    private Driver getActiveDriver(Long id) {
+        return driverRepository.findByIdAndActiveTrue(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Driver with id " + id + " not found"
+                ));
+    }
+
+    private DriverResponse toResponse(Driver driver) {
+        return new DriverResponse(
+                driver.getId(),
+                driver.getFirstName(),
+                driver.getLastName(),
+                driver.getPhone(),
+                driver.getLicenseNumber(),
+                driver.isAvailable()
+        );
+    }
+}

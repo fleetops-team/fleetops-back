@@ -89,12 +89,12 @@ VALUES
 -- DELIVERIES
 -- =========================
 INSERT INTO deliveries
-(order_id, delivery_address_id, status, planned_date,
+(order_id, delivery_address_id, driver_id, vehicle_id, status, planned_date,
  time_window_start, time_window_end)
 VALUES
-    (1, 1, 'PLANNED', '2026-10-07', '09:00', '11:00'),
-    (2, 2, 'PLANNED', '2026-10-07', '10:00', '12:00'),
-    (3, 3, 'PENDING', '2026-10-07', '14:00', '16:00');
+    (1, 1, 1, 1, 'PLANNED', '2026-10-07', '09:00', '11:00'),
+    (2, 2, 2, 2, 'PLANNED', '2026-10-07', '10:00', '12:00'),
+    (3, 3, NULL, NULL, 'PENDING', '2026-10-07', '14:00', '16:00');
 
 
 -- =========================

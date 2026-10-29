@@ -1,28 +1,30 @@
 package com.fleetops.delivery.dto;
 
-// =====================================================
-// FLEETOPS — DELIVERY
-// Responsable : Aya
-// Frontend Angular : deliveries
-// =====================================================
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotNull;
 
-// TODO [Aya] : Implémenter UpdateDeliveryRequest.java
-// Champs métier proposés : id, order, driver, vehicle, status, scheduledDate, deliveredAt
+import java.time.LocalDate;
+import java.time.LocalTime;
 
-// TODO [Aya] : Définir les champs du DTO selon son rôle.
-// TODO [Aya] : Ajouter les validations nécessaires aux DTO de requête.
-// TODO [Aya] : Ne pas exposer directement les entités JPA.
+public record UpdateDeliveryRequest(
 
-// TODO [Aya] : Ajouter les tests adaptés.
-// TODO [Aya] : Connecter et tester la page Angular deliveries.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Aya
-// Fichier actuel : delivery/dto/UpdateDeliveryRequest.java
+        @NotNull(message = "Planned date is required")
+        @FutureOrPresent(message = "Planned date must not be in the past")
+        LocalDate plannedDate,
 
-// TODO [Aya] : Définir les données de création, modification ou réponse.
-// TODO [Aya] : Ajouter les validations Jakarta nécessaires.
-// TODO [Aya] : Respecter les champs attendus par Angular.
+        @NotNull(message = "Time window start is required")
+        LocalTime timeWindowStart,
 
-// FRONTEND ANGULAR :
-// TODO [Aya] : Développer la page deliveries.
-// TODO [Aya] : Connecter les formulaires et listes aux endpoints REST.
+        @NotNull(message = "Time window end is required")
+        LocalTime timeWindowEnd
+
+) {
+
+    @AssertTrue(message = "Time window end must be after time window start")
+    public boolean isTimeWindowValid() {
+        return timeWindowStart == null
+                || timeWindowEnd == null
+                || timeWindowEnd.isAfter(timeWindowStart);
+    }
+}
