@@ -1,25 +1,27 @@
 package com.fleetops.customer.controller;
 
-import com.fleetops.customer.dto.CustomerResponse;
-import com.fleetops.customer.service.CustomerService;
+import java.time.LocalDateTime;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import java.time.LocalDateTime;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
 import com.fleetops.common.exception.GlobalExceptionHandler;
 import com.fleetops.common.exception.ResourceNotFoundException;
 import com.fleetops.customer.dto.CreateCustomerRequest;
+import com.fleetops.customer.dto.CustomerResponse;
 import com.fleetops.customer.dto.UpdateCustomerRequest;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.mockito.ArgumentMatchers.any;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import com.fleetops.customer.service.CustomerService;
 
 class CustomerControllerTest {
 
@@ -199,4 +201,43 @@ class CustomerControllerTest {
                 .andExpect(jsonPath("$.message")
                         .value("Customer with id 999 not found"));
     }
+
+    @Test
+    void shouldReturn400WhenCreatingCustomerWithInvalidPhone() throws Exception {
+
+        mockMvc.perform(post("/api/customers")
+                        .contentType("application/json")
+                        .content("""
+                            {
+                              "name": "Test Customer",
+                              "email": "test@fleetops.com",
+                              "phone": "abcdefgh"
+                            }
+                            """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Validation failed"))
+                .andExpect(jsonPath("$.errors.phone")
+                        .value("Phone number format is invalid"));
+    }
+
+    @Test
+    void shouldReturn400WhenUpdatingCustomerWithInvalidPhone() throws Exception {
+
+        mockMvc.perform(put("/api/customers/1")
+                        .contentType("application/json")
+                        .content("""
+                            {
+                              "name": "Test Customer",
+                              "email": "test@fleetops.com",
+                              "phone": "invalid-phone"
+                            }
+                            """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Validation failed"))
+                .andExpect(jsonPath("$.errors.phone")
+                        .value("Phone number format is invalid"));
+    }
+
 }
