@@ -15,21 +15,36 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@TestPropertySource(properties = {
-        "spring.datasource.url=jdbc:postgresql://localhost:5433/fleetops_test",
-        "spring.datasource.username=fleetops",
-        "spring.datasource.password=fleetops",
-        "spring.jpa.hibernate.ddl-auto=validate"
-})
 class OrderIntegrationTest {
+
+    @Container
+    static final PostgreSQLContainer<?> postgres =
+            new PostgreSQLContainer<>("postgres:15-alpine")
+                    .withDatabaseName("fleetops_test")
+                    .withUsername("fleetops")
+                    .withPassword("fleetops")
+                    .withInitScript("schema.sql");
+
+    @DynamicPropertySource
+    static void configureDatabase(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+        registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
+    }
 
     @LocalServerPort
     private int port;
@@ -86,6 +101,7 @@ class OrderIntegrationTest {
                     responseJson.get("customerName").asText()
             );
             assertEquals("PENDING", responseJson.get("status").asText());
+
             assertEquals(
                     0,
                     new BigDecimal(responseJson.get("totalWeight").asText())
@@ -94,11 +110,11 @@ class OrderIntegrationTest {
 
             orderId = responseJson.get("id").asLong();
             assertTrue(orderRepository.findById(orderId).isPresent());
+
         } finally {
             if (orderId != null) {
                 orderRepository.deleteById(orderId);
             }
-
             customerRepository.deleteById(customer.getId());
         }
     }
