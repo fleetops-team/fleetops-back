@@ -1,15 +1,15 @@
 package com.fleetops.customer.service;
 
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.fleetops.common.exception.ResourceNotFoundException;
 import com.fleetops.customer.dto.CreateCustomerRequest;
 import com.fleetops.customer.dto.CustomerResponse;
 import com.fleetops.customer.dto.UpdateCustomerRequest;
 import com.fleetops.customer.entity.Customer;
 import com.fleetops.customer.repository.CustomerRepository;
-import org.springframework.stereotype.Service;
-import com.fleetops.common.exception.ResourceNotFoundException;
-
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CustomerService {

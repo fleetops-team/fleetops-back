@@ -1,5 +1,27 @@
 package com.fleetops.delivery.service;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import static org.mockito.ArgumentMatchers.any;
+import org.mockito.Mock;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
+
 import com.fleetops.common.exception.BusinessRuleException;
 import com.fleetops.common.exception.ResourceNotFoundException;
 import com.fleetops.customer.entity.Customer;
@@ -17,28 +39,6 @@ import com.fleetops.order.entity.Order;
 import com.fleetops.order.repository.OrderRepository;
 import com.fleetops.vehicle.entity.Vehicle;
 import com.fleetops.vehicle.repository.VehicleRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class DeliveryServiceTest {
@@ -118,8 +118,9 @@ class DeliveryServiceTest {
 
     @Test
     void shouldFindDeliveryById() {
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PENDING);
         when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.PENDING)));
+                .thenReturn(Optional.of(delivery));
 
         DeliveryResponse response = deliveryService.findById(1L);
 
@@ -144,10 +145,14 @@ class DeliveryServiceTest {
 
     @Test
     void shouldFindAllDeliveries() {
-        when(deliveryRepository.findAll()).thenReturn(List.of(
-                buildDelivery(1L, DeliveryStatus.PENDING),
-                buildDelivery(2L, DeliveryStatus.PLANNED)
-        ));
+        Delivery delivery1 = buildDelivery(1L, DeliveryStatus.PENDING);
+        Delivery delivery2 = buildDelivery(2L, DeliveryStatus.PLANNED);
+
+        when(deliveryRepository.findAll())
+                .thenReturn(List.of(delivery1, delivery2));
+
+
+
 
         List<DeliveryResponse> responses = deliveryService.findAll(null, null);
 
@@ -156,31 +161,38 @@ class DeliveryServiceTest {
 
     @Test
     void shouldFindDeliveriesByDriver() {
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PLANNED);
+
         when(deliveryRepository.findByDriverId(3L))
-                .thenReturn(List.of(buildDelivery(1L, DeliveryStatus.PLANNED)));
+            .thenReturn(List.of(delivery));
 
         List<DeliveryResponse> responses = deliveryService.findAll(3L, null);
 
         assertEquals(1, responses.size());
         verify(deliveryRepository).findByDriverId(3L);
-    }
+      }
 
     @Test
-    void shouldFindDeliveriesByStatus() {
-        when(deliveryRepository.findByStatus(DeliveryStatus.FAILED))
-                .thenReturn(List.of(buildDelivery(1L, DeliveryStatus.FAILED)));
+     void shouldFindDeliveriesByStatus() {
+     Delivery delivery = buildDelivery(1L, DeliveryStatus.FAILED);
+     when(deliveryRepository.findByStatus(DeliveryStatus.FAILED))
+            .thenReturn(List.of(delivery));
 
-        List<DeliveryResponse> responses = deliveryService.findAll(null, DeliveryStatus.FAILED);
+        List<DeliveryResponse> responses =
+            deliveryService.findAll(null, DeliveryStatus.FAILED);
 
         assertEquals(DeliveryStatus.FAILED, responses.get(0).status());
-    }
+      }
 
     @Test
     void shouldFindDeliveriesByDriverAndStatus() {
-        when(deliveryRepository.findByDriverIdAndStatus(3L, DeliveryStatus.PLANNED))
-                .thenReturn(List.of(buildDelivery(1L, DeliveryStatus.PLANNED)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PLANNED);
 
-        List<DeliveryResponse> responses = deliveryService.findAll(3L, DeliveryStatus.PLANNED);
+        when(deliveryRepository.findByDriverIdAndStatus(3L, DeliveryStatus.PLANNED))
+            .thenReturn(List.of(delivery));
+
+        List<DeliveryResponse> responses =
+            deliveryService.findAll(3L, DeliveryStatus.PLANNED);
 
         assertEquals(1, responses.size());
     }
@@ -193,8 +205,9 @@ class DeliveryServiceTest {
                 LocalTime.of(9, 0),
                 LocalTime.of(11, 0)
         );
+       Order order = buildOrder(1L);
+       when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
 
-        when(orderRepository.findById(1L)).thenReturn(Optional.of(buildOrder(1L)));
         when(deliveryRepository.isOrderConfirmed(1L)).thenReturn(true);
         when(deliveryRepository.existsByOrderId(1L)).thenReturn(false);
         when(deliveryRepository.findFirstAddressIdByOrderId(1L)).thenReturn(Optional.of(5L));
@@ -241,7 +254,8 @@ class DeliveryServiceTest {
                 LocalTime.of(11, 0)
         );
 
-        when(orderRepository.findById(1L)).thenReturn(Optional.of(buildOrder(1L)));
+        Order order = buildOrder(1L);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(deliveryRepository.isOrderConfirmed(1L)).thenReturn(false);
 
         BusinessRuleException exception = assertThrows(
@@ -262,7 +276,8 @@ class DeliveryServiceTest {
                 LocalTime.of(11, 0)
         );
 
-        when(orderRepository.findById(1L)).thenReturn(Optional.of(buildOrder(1L)));
+        Order order = buildOrder(1L);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(deliveryRepository.isOrderConfirmed(1L)).thenReturn(true);
         when(deliveryRepository.existsByOrderId(1L)).thenReturn(true);
 
@@ -283,7 +298,8 @@ class DeliveryServiceTest {
                 LocalTime.of(11, 0)
         );
 
-        when(orderRepository.findById(1L)).thenReturn(Optional.of(buildOrder(1L)));
+        Order order = buildOrder(1L);
+        when(orderRepository.findById(1L)).thenReturn(Optional.of(order));
         when(deliveryRepository.isOrderConfirmed(1L)).thenReturn(true);
         when(deliveryRepository.existsByOrderId(1L)).thenReturn(false);
         when(deliveryRepository.findFirstAddressIdByOrderId(1L)).thenReturn(Optional.empty());
@@ -301,8 +317,11 @@ class DeliveryServiceTest {
         Delivery delivery = buildDelivery(1L, DeliveryStatus.PENDING);
 
         when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
-        when(driverRepository.findById(2L)).thenReturn(Optional.of(buildDriver(2L)));
-        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(buildVehicle(3L)));
+        Driver driver = buildDriver(2L);
+        Vehicle vehicle = buildVehicle(3L);
+        when(driverRepository.findById(2L)).thenReturn(Optional.of(driver));
+        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(vehicle));
+
         when(deliveryRepository.isDriverAvailable(2L)).thenReturn(true);
         when(deliveryRepository.isVehicleAvailable(3L)).thenReturn(true);
         stubNoSchedulingConflict();
@@ -319,10 +338,13 @@ class DeliveryServiceTest {
 
     @Test
     void shouldRejectAssignmentWhenDriverIsNotAvailable() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.PENDING)));
-        when(driverRepository.findById(2L)).thenReturn(Optional.of(buildDriver(2L)));
-        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(buildVehicle(3L)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PENDING);
+        Driver driver = buildDriver(2L);
+        Vehicle vehicle = buildVehicle(3L);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
+        when(driverRepository.findById(2L)).thenReturn(Optional.of(driver));
+        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(vehicle));
         when(deliveryRepository.isDriverAvailable(2L)).thenReturn(false);
 
         BusinessRuleException exception = assertThrows(
@@ -336,10 +358,13 @@ class DeliveryServiceTest {
 
     @Test
     void shouldRejectAssignmentWhenVehicleIsNotAvailable() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.PENDING)));
-        when(driverRepository.findById(2L)).thenReturn(Optional.of(buildDriver(2L)));
-        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(buildVehicle(3L)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PENDING);
+        Driver driver = buildDriver(2L);
+        Vehicle vehicle = buildVehicle(3L);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
+        when(driverRepository.findById(2L)).thenReturn(Optional.of(driver));
+        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(vehicle));
         when(deliveryRepository.isDriverAvailable(2L)).thenReturn(true);
         when(deliveryRepository.isVehicleAvailable(3L)).thenReturn(false);
 
@@ -353,10 +378,13 @@ class DeliveryServiceTest {
 
     @Test
     void shouldRejectAssignmentWhenDriverAlreadyHasADeliveryInTheSameTimeWindow() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.PENDING)));
-        when(driverRepository.findById(2L)).thenReturn(Optional.of(buildDriver(2L)));
-        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(buildVehicle(3L)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PENDING);
+        Driver driver = buildDriver(2L);
+        Vehicle vehicle = buildVehicle(3L);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
+        when(driverRepository.findById(2L)).thenReturn(Optional.of(driver));
+        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(vehicle));
         when(deliveryRepository.isDriverAvailable(2L)).thenReturn(true);
         when(deliveryRepository.isVehicleAvailable(3L)).thenReturn(true);
         when(deliveryRepository.existsDriverConflict(any(), any(), any(), any(), any(), any()))
@@ -372,10 +400,13 @@ class DeliveryServiceTest {
 
     @Test
     void shouldRejectAssignmentWhenVehicleAlreadyHasADeliveryInTheSameTimeWindow() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.PENDING)));
-        when(driverRepository.findById(2L)).thenReturn(Optional.of(buildDriver(2L)));
-        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(buildVehicle(3L)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PENDING);
+        Driver driver = buildDriver(2L);
+        Vehicle vehicle = buildVehicle(3L);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
+        when(driverRepository.findById(2L)).thenReturn(Optional.of(driver));
+        when(vehicleRepository.findById(3L)).thenReturn(Optional.of(vehicle));
         when(deliveryRepository.isDriverAvailable(2L)).thenReturn(true);
         when(deliveryRepository.isVehicleAvailable(3L)).thenReturn(true);
         when(deliveryRepository.existsDriverConflict(any(), any(), any(), any(), any(), any()))
@@ -393,8 +424,9 @@ class DeliveryServiceTest {
 
     @Test
     void shouldRejectAssignmentWhenDeliveryIsAlreadyDelivered() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.DELIVERED)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.DELIVERED);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
 
         BusinessRuleException exception = assertThrows(
                 BusinessRuleException.class,
@@ -406,8 +438,10 @@ class DeliveryServiceTest {
 
     @Test
     void shouldThrowExceptionWhenAssigningUnknownDriver() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.PENDING)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PENDING);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
+
         when(driverRepository.findById(2L)).thenReturn(Optional.empty());
 
         ResourceNotFoundException exception = assertThrows(
@@ -420,8 +454,10 @@ class DeliveryServiceTest {
 
     @Test
     void shouldStartPlannedDelivery() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.PLANNED)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PLANNED);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery)).thenReturn(Optional.of(delivery));
+
         stubSaveReturnsArgument();
 
         DeliveryResponse response = deliveryService.changeStatus(
@@ -432,8 +468,9 @@ class DeliveryServiceTest {
 
     @Test
     void shouldRecordDeliveredAtWhenDeliveryIsDelivered() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.IN_PROGRESS)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.IN_PROGRESS);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
         stubSaveReturnsArgument();
 
         DeliveryResponse response = deliveryService.changeStatus(
@@ -445,8 +482,9 @@ class DeliveryServiceTest {
 
     @Test
     void shouldRejectInvalidStatusTransition() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.PENDING)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PENDING);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
 
         BusinessRuleException exception = assertThrows(
                 BusinessRuleException.class,
@@ -482,8 +520,9 @@ class DeliveryServiceTest {
     void shouldUpdateScheduleOfPendingDelivery() {
         LocalDate newDate = LocalDate.now().plusDays(3);
 
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.PENDING)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PENDING);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
         stubSaveReturnsArgument();
 
         DeliveryResponse response = deliveryService.updateSchedule(
@@ -496,8 +535,9 @@ class DeliveryServiceTest {
 
     @Test
     void shouldRejectScheduleUpdateWhenDeliveryIsDelivered() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.DELIVERED)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.DELIVERED);
+
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
 
         BusinessRuleException exception = assertThrows(
                 BusinessRuleException.class,
@@ -524,9 +564,9 @@ class DeliveryServiceTest {
 
     @Test
     void shouldRejectDeletionWhenDeliveryIsInProgress() {
-        when(deliveryRepository.findById(1L))
-                .thenReturn(Optional.of(buildDelivery(1L, DeliveryStatus.IN_PROGRESS)));
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.IN_PROGRESS);
 
+        when(deliveryRepository.findById(1L)).thenReturn(Optional.of(delivery));
         BusinessRuleException exception = assertThrows(
                 BusinessRuleException.class,
                 () -> deliveryService.deleteById(1L)
