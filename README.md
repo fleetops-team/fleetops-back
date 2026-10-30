@@ -404,6 +404,44 @@ Les résultats ont été relus et vérifiés par des tests Maven.
 
 Pour les autres modules, les détails des outils, prompts et interventions humaines pourront être ajoutés par les membres concernés afin de constituer un bilan d'utilisation de l'IA vérifiable.
 
+### Utilisation pratique du Skill avec GitHub Copilot
+
+Le 30 octobre 2026, nous avons utilisé le Skill personnalisé `spring-backend-feature` avec GitHub Copilot dans VS Code pour effectuer une revue du module Customer de FleetOps.
+
+L'assistant IA a reçu l'instruction de lire et d'appliquer le fichier `.agents/skills/spring-backend-feature/SKILL.md`, puis de vérifier le module Customer en respectant les conventions définies.
+
+**Vérifications effectuées :**
+- Architecture Spring Boot en couches.
+- Conventions REST et utilisation des DTO.
+- Validations des requêtes.
+- Règles métier de suppression des clients.
+- Gestion des exceptions et codes HTTP.
+- Tests unitaires et tests des Controllers.
+
+**Résultats :**
+- Architecture et conventions REST globalement conformes.
+- 22 tests ciblés réussis sous Java 17.
+- Deux améliorations identifiées : limiter la longueur des emails à 150 caractères et compléter les tests de consultation des clients.
+- Aucun fichier source modifié pendant cette revue.
+
+**Conclusion :** cette utilisation concrète démontre comment un Skill personnalisé permet de guider un assistant IA pour analyser une fonctionnalité backend, identifier des améliorations et vérifier le respect des conventions du projet.
+
+### Justification de l'utilisation de l'IA
+
+Nous avons choisi d'utiliser un assistant IA avec un Skill personnalisé afin d'encadrer le développement de certaines fonctionnalités backend de FleetOps.
+
+Le Skill `spring-backend-feature` formalise les conventions techniques du projet : architecture en couches, utilisation des DTO, validation des requêtes, gestion des exceptions et tests automatisés.
+
+L'objectif est de faciliter le développement tout en maintenant une structure cohérente entre les différents modules réalisés par les membres de l'équipe.
+
+### Retour d'expérience et conclusions
+
+L'utilisation d'un Skill permet de fournir à l'assistant IA des instructions adaptées au contexte technique du projet, plutôt que de répéter les mêmes conventions dans chaque demande.
+
+Cette approche ne remplace cependant pas la validation humaine. Le code proposé doit être relu, confronté aux règles métier et vérifié par des tests unitaires et d'intégration.
+
+Nous retenons que l'IA constitue un outil d'assistance au développement, tandis que la responsabilité de la qualité, de la sécurité et du bon fonctionnement de l'application reste à l'équipe.
+
 ## 11. Organisation GitHub
 
 Le projet utilise un dépôt backend distinct du frontend Angular.
