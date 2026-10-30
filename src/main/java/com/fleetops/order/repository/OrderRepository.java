@@ -18,4 +18,6 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             )
             """, nativeQuery = true)
     boolean hasDelivery(@Param("orderId") Long orderId);
+
+    boolean existsByCustomerId(Long customerId);
 }

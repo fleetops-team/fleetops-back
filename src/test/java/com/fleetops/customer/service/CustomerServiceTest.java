@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.fleetops.customer.dto.CreateCustomerRequest;
 import static org.mockito.ArgumentMatchers.any;
 import com.fleetops.customer.dto.UpdateCustomerRequest;
+import com.fleetops.common.exception.BusinessRuleException;
+import com.fleetops.order.repository.OrderRepository;
 
 @ExtendWith(MockitoExtension.class)
 class CustomerServiceTest {
@@ -24,11 +26,14 @@ class CustomerServiceTest {
     @Mock
     private CustomerRepository customerRepository;
 
+    @Mock
+    private OrderRepository orderRepository;
+
     private CustomerService customerService;
 
     @BeforeEach
     void setUp() {
-        customerService = new CustomerService(customerRepository);
+        customerService = new CustomerService(customerRepository, orderRepository);
     }
     @Test
     void shouldFindCustomerById() {
@@ -169,5 +174,27 @@ class CustomerServiceTest {
                 "Customer with id 999 not found",
                 exception.getMessage()
         );
+    }
+
+    @Test
+    void shouldNotDeleteCustomerWithOrders() {
+
+            when(customerRepository.existsById(1L))
+                            .thenReturn(true);
+
+            when(orderRepository.existsByCustomerId(1L))
+                            .thenReturn(true);
+
+            BusinessRuleException exception = assertThrows(
+                            BusinessRuleException.class,
+                            () -> customerService.deleteById(1L));
+
+            assertEquals(
+                            "Cannot delete customer with id 1 because it has associated orders",
+                            exception.getMessage());
+
+            org.mockito.Mockito.verify(
+                            customerRepository,
+                            org.mockito.Mockito.never()).deleteById(1L);
     }
 }

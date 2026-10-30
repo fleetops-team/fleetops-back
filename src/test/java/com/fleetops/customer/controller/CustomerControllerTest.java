@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -17,6 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.fleetops.common.exception.GlobalExceptionHandler;
+import com.fleetops.common.exception.BusinessRuleException;
 import com.fleetops.common.exception.ResourceNotFoundException;
 import com.fleetops.customer.dto.CreateCustomerRequest;
 import com.fleetops.customer.dto.CustomerResponse;
@@ -240,4 +242,47 @@ class CustomerControllerTest {
                         .value("Phone number format is invalid"));
     }
 
+        @Test
+        void shouldReturn500WithoutExposingTechnicalDetails() throws Exception {
+                when(customerService.findById(1L))
+                                .thenThrow(new RuntimeException("Sensitive database details"));
+
+                mockMvc.perform(get("/api/customers/1"))
+                                .andExpect(status().isInternalServerError())
+                                .andExpect(jsonPath("$.status").value(500))
+                                .andExpect(jsonPath("$.message")
+                                                .value("An unexpected server error occurred"))
+                                .andExpect(jsonPath("$.errors").doesNotExist());
+        }
+
+        @Test
+        void shouldReturn405ForUnsupportedHttpMethod() throws Exception {
+
+                mockMvc.perform(patch("/api/customers/1"))
+                                .andExpect(status().isMethodNotAllowed());
+        }
+
+        @Test
+        void shouldReturn400ForMalformedJson() throws Exception {
+
+                mockMvc.perform(post("/api/customers")
+                                .contentType("application/json")
+                                .content("{ invalid json }"))
+                                .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        void shouldReturn409WhenDeletingCustomerWithOrders() throws Exception {
+
+                org.mockito.Mockito.doThrow(
+                                new BusinessRuleException(
+                                                "Cannot delete customer with id 1 because it has associated orders"))
+                                .when(customerService).deleteById(1L);
+
+                mockMvc.perform(delete("/api/customers/1"))
+                                .andExpect(status().isConflict())
+                                .andExpect(jsonPath("$.status").value(409))
+                                .andExpect(jsonPath("$.message").value(
+                                                "Cannot delete customer with id 1 because it has associated orders"));
+        }
 }

@@ -4,20 +4,27 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.fleetops.common.exception.BusinessRuleException;
 import com.fleetops.common.exception.ResourceNotFoundException;
 import com.fleetops.customer.dto.CreateCustomerRequest;
 import com.fleetops.customer.dto.CustomerResponse;
 import com.fleetops.customer.dto.UpdateCustomerRequest;
 import com.fleetops.customer.entity.Customer;
 import com.fleetops.customer.repository.CustomerRepository;
+import com.fleetops.order.repository.OrderRepository;
 
 @Service
 public class CustomerService {
 
     private final CustomerRepository customerRepository;
+    private final OrderRepository orderRepository;
 
-    public CustomerService(CustomerRepository customerRepository) {
+    public CustomerService(
+        CustomerRepository customerRepository,
+        OrderRepository orderRepository
+    ) {
         this.customerRepository = customerRepository;
+        this.orderRepository = orderRepository;
     }
 
     public List<CustomerResponse> findAll() {
@@ -71,6 +78,13 @@ public class CustomerService {
         if (!customerRepository.existsById(id)) {
             throw new ResourceNotFoundException(
                     "Customer with id " + id + " not found"
+            );
+        }
+
+        if (orderRepository.existsByCustomerId(id)) {
+            throw new BusinessRuleException(
+                    "Cannot delete customer with id " + id
+                            + " because it has associated orders"
             );
         }
 
