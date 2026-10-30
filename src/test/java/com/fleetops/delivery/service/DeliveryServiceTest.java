@@ -590,4 +590,27 @@ class DeliveryServiceTest {
 
         assertEquals("Delivery with id 999 not found", exception.getMessage());
     }
+
+    @Test
+    void shouldRejectDeletionWhenDeliveryIsAssignedToRoute() {
+        Delivery delivery = buildDelivery(1L, DeliveryStatus.PLANNED);
+
+        when(deliveryRepository.findById(1L))
+            .thenReturn(Optional.of(delivery));
+        when(deliveryRepository.existsInRoute(1L))
+            .thenReturn(true);
+
+        BusinessRuleException exception = assertThrows(
+            BusinessRuleException.class,
+            () -> deliveryService.deleteById(1L)
+        );
+
+        assertEquals(
+            "Cannot delete delivery because it is assigned to a route",
+            exception.getMessage()
+        );
+
+        verify(deliveryRepository).existsInRoute(1L);
+        verify(deliveryRepository, never()).delete(any(Delivery.class));
+    }
 }

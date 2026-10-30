@@ -1,5 +1,26 @@
 package com.fleetops.delivery.controller;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import org.mockito.Mockito;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
 import com.fleetops.common.exception.BusinessRuleException;
 import com.fleetops.common.exception.GlobalExceptionHandler;
 import com.fleetops.common.exception.ResourceNotFoundException;
@@ -10,27 +31,6 @@ import com.fleetops.delivery.dto.DeliveryResponse;
 import com.fleetops.delivery.dto.UpdateDeliveryRequest;
 import com.fleetops.delivery.entity.DeliveryStatus;
 import com.fleetops.delivery.service.DeliveryService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 class DeliveryControllerTest {
 
@@ -331,4 +331,20 @@ class DeliveryControllerTest {
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value("Delivery with id 999 not found"));
     }
+
+    @Test
+    void shouldReturn409WhenDeletingDeliveryAssignedToRoute() throws Exception {
+        Mockito.doThrow(new BusinessRuleException(
+            "Cannot delete delivery because it is assigned to a route"
+        )).when(deliveryService).deleteById(1L);
+
+        mockMvc.perform(delete("/api/deliveries/1"))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.status").value(409))
+            .andExpect(jsonPath("$.message").value(
+                    "Cannot delete delivery because it is assigned to a route"
+            ));
+
+        Mockito.verify(deliveryService).deleteById(1L);
+        }
 }

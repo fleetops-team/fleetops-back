@@ -1,6 +1,14 @@
 
 package com.fleetops.order.service;
 
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fleetops.common.exception.BusinessRuleException;
 import com.fleetops.common.exception.ResourceNotFoundException;
 import com.fleetops.customer.entity.Customer;
 import com.fleetops.customer.repository.CustomerRepository;
@@ -9,12 +17,6 @@ import com.fleetops.order.dto.OrderResponse;
 import com.fleetops.order.dto.UpdateOrderRequest;
 import com.fleetops.order.entity.Order;
 import com.fleetops.order.repository.OrderRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 @Service
 @Transactional
@@ -89,10 +91,10 @@ public class OrderService {
                 || !ALLOWED_TRANSITIONS
                         .getOrDefault(currentStatus, Set.of())
                         .contains(status)) {
-            throw new IllegalArgumentException(
-                    "Transition from " + currentStatus + " to " + status
-                            + " is not allowed"
-            );
+            throw new BusinessRuleException(
+                "Transition from " + currentStatus + " to " + status
+                    + " is not allowed"
+        );
         }
 
         order.setStatus(status);
@@ -104,10 +106,10 @@ public class OrderService {
         Order order = getOrder(id);
 
         if (orderRepository.hasDelivery(id)) {
-            throw new IllegalArgumentException(
-                    "Cannot delete order with id " + id
-                            + " because it is linked to a delivery"
-            );
+            throw new BusinessRuleException(
+                "Cannot delete order with id " + id
+                    + " because it is linked to a delivery"
+         );
         }
 
         orderRepository.delete(order);
