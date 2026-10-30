@@ -1,45 +1,87 @@
+
 package com.fleetops.incident.controller;
 
-// =====================================================
-// FLEETOPS — INCIDENT
-// Responsable : Yousra
-// Frontend Angular : incidents
-// =====================================================
+import java.util.List;
 
-// TODO [Yousra] : Implémenter IncidentController.java
-// Champs métier proposés : id, delivery, type, description, severity, status, createdAt
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-// TODO [Yousra] : Créer les endpoints REST GET, POST, PUT et DELETE selon les besoins.
-// TODO [Yousra] : Utiliser les DTO et la validation @Valid.
-// TODO [Yousra] : Respecter les conventions HTTP et les codes de réponse.
+import com.fleetops.incident.dto.CreateIncidentRequest;
+import com.fleetops.incident.dto.IncidentResponse;
+import com.fleetops.incident.dto.UpdateIncidentRequest;
+import com.fleetops.incident.service.IncidentService;
 
-// Fonctionnalités du module :
-// TODO 1 : Déclarer un incident associé à une livraison.
-// TODO 2 : Lister et consulter les incidents.
-// TODO 3 : Gérer la gravité LOW, MEDIUM, HIGH.
-// TODO 4 : Gérer les statuts OPEN, IN_PROGRESS, RESOLVED.
-// TODO 5 : Modifier les informations d'un incident.
-// TODO 6 : Consulter les incidents d'une livraison.
-// TODO 7 : Développer ce module avec le Skill IA spring-backend-feature.
+import jakarta.validation.Valid;
 
-// TODO [Yousra] : Ajouter les tests adaptés.
-// TODO [Yousra] : Connecter et tester la page Angular incidents.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Yousra
-// Fichier actuel : incident/controller/IncidentController.java
+@RestController
+@RequestMapping("/api/incidents")
+public class IncidentController {
 
-// TODO [Yousra] : Créer les endpoints REST.
-// TODO [Yousra] : Utiliser les DTO et @Valid.
-// TODO [Yousra] : Retourner les codes HTTP appropriés.
-// TODO [Yousra] : Écrire les tests des endpoints.
+    private final IncidentService incidentService;
 
-// TESTS DES ENDPOINTS À CRÉER :
-// src/test/java/com/fleetops/incident/controller/IncidentControllerTest.java
-// TODO : Tester GET (200 et 404).
-// TODO : Tester POST (201 et 400).
-// TODO : Tester PUT (200 et 404).
-// TODO : Tester DELETE (204 et 404).
+    public IncidentController(IncidentService incidentService) {
+        this.incidentService = incidentService;
+    }
 
-// FRONTEND ANGULAR :
-// TODO [Yousra] : Développer la page incidents.
-// TODO [Yousra] : Connecter les formulaires et listes aux endpoints REST.
+    @GetMapping
+    public ResponseEntity<List<IncidentResponse>> getAllIncidents() {
+        return ResponseEntity.ok(incidentService.findAll());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<IncidentResponse> getIncidentById(
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok(incidentService.findById(id));
+    }
+
+    @GetMapping("/route/{routeId}")
+    public ResponseEntity<List<IncidentResponse>> getIncidentsByRoute(
+            @PathVariable Long routeId
+    ) {
+        return ResponseEntity.ok(incidentService.findByRouteId(routeId));
+    }
+
+    @GetMapping("/status/{status}")
+    public ResponseEntity<List<IncidentResponse>> getIncidentsByStatus(
+            @PathVariable String status
+    ) {
+        return ResponseEntity.ok(incidentService.findByStatus(status));
+    }
+
+    @PostMapping
+    public ResponseEntity<IncidentResponse> createIncident(
+            @Valid @RequestBody CreateIncidentRequest request
+    ) {
+        IncidentResponse createdIncident = incidentService.create(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(createdIncident);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<IncidentResponse> updateIncident(
+            @PathVariable Long id,
+            @Valid @RequestBody UpdateIncidentRequest request
+    ) {
+        return ResponseEntity.ok(incidentService.update(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteIncident(
+            @PathVariable Long id
+    ) {
+        incidentService.deleteById(id);
+
+        return ResponseEntity.noContent().build();
+    }
+}

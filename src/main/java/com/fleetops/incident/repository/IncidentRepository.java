@@ -1,26 +1,19 @@
+
 package com.fleetops.incident.repository;
 
-// =====================================================
-// FLEETOPS — INCIDENT
-// Responsable : Yousra
-// Frontend Angular : incidents
-// =====================================================
+import java.util.List;
 
-// TODO [Yousra] : Implémenter IncidentRepository.java
-// Champs métier proposés : id, delivery, type, description, severity, status, createdAt
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
-// TODO [Yousra] : Créer l'interface Spring Data JPA.
-// TODO [Yousra] : Ajouter les méthodes de recherche nécessaires.
+import com.fleetops.incident.entity.Incident;
 
-// TODO [Yousra] : Ajouter les tests adaptés.
-// TODO [Yousra] : Connecter et tester la page Angular incidents.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Yousra
-// Fichier actuel : incident/repository/IncidentRepository.java
+@Repository
+public interface IncidentRepository extends JpaRepository<Incident, Long> {
 
-// TODO [Yousra] : Créer une interface qui étend JpaRepository.
-// TODO [Yousra] : Ajouter les méthodes de recherche nécessaires.
+    // Récupérer les incidents associés à une tournée
+    List<Incident> findByRouteId(Long routeId);
 
-// FRONTEND ANGULAR :
-// TODO [Yousra] : Développer la page incidents.
-// TODO [Yousra] : Connecter les formulaires et listes aux endpoints REST.
+    // Récupérer les incidents selon leur statut
+    List<Incident> findByStatus(String status);
+}

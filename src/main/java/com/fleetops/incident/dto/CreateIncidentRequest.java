@@ -1,28 +1,21 @@
+
 package com.fleetops.incident.dto;
 
-// =====================================================
-// FLEETOPS — INCIDENT
-// Responsable : Yousra
-// Frontend Angular : incidents
-// =====================================================
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
-// TODO [Yousra] : Implémenter CreateIncidentRequest.java
-// Champs métier proposés : id, delivery, type, description, severity, status, createdAt
+public record CreateIncidentRequest(
 
-// TODO [Yousra] : Définir les champs du DTO selon son rôle.
-// TODO [Yousra] : Ajouter les validations nécessaires aux DTO de requête.
-// TODO [Yousra] : Ne pas exposer directement les entités JPA.
+        @NotNull(message = "Route ID is required")
+        Long routeId,
 
-// TODO [Yousra] : Ajouter les tests adaptés.
-// TODO [Yousra] : Connecter et tester la page Angular incidents.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Yousra
-// Fichier actuel : incident/dto/CreateIncidentRequest.java
+        @NotBlank(message = "Incident type is required")
+        @Size(max = 50, message = "Type must not exceed 50 characters")
+        String type,
 
-// TODO [Yousra] : Définir les données de création, modification ou réponse.
-// TODO [Yousra] : Ajouter les validations Jakarta nécessaires.
-// TODO [Yousra] : Respecter les champs attendus par Angular.
+        @NotBlank(message = "Description is required")
+        String description
 
-// FRONTEND ANGULAR :
-// TODO [Yousra] : Développer la page incidents.
-// TODO [Yousra] : Connecter les formulaires et listes aux endpoints REST.
+) {
+}

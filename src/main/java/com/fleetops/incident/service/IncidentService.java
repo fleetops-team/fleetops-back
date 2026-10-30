@@ -1,46 +1,142 @@
+
 package com.fleetops.incident.service;
 
-// =====================================================
-// FLEETOPS — INCIDENT
-// Responsable : Yousra
-// Frontend Angular : incidents
-// =====================================================
+import java.time.LocalDateTime;
+import java.util.List;
 
-// TODO [Yousra] : Implémenter IncidentService.java
-// Champs métier proposés : id, delivery, type, description, severity, status, createdAt
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
 
-// TODO [Yousra] : Implémenter les règles métier.
-// TODO [Yousra] : Utiliser le repository et les DTO.
-// TODO [Yousra] : Gérer les erreurs et écrire les tests unitaires.
+import com.fleetops.common.exception.BusinessRuleException;
+import com.fleetops.common.exception.ResourceNotFoundException;
+import com.fleetops.incident.dto.CreateIncidentRequest;
+import com.fleetops.incident.dto.IncidentResponse;
+import com.fleetops.incident.dto.UpdateIncidentRequest;
+import com.fleetops.incident.entity.Incident;
+import com.fleetops.incident.repository.IncidentRepository;
 
-// Fonctionnalités du module :
-// TODO 1 : Déclarer un incident associé à une livraison.
-// TODO 2 : Lister et consulter les incidents.
-// TODO 3 : Gérer la gravité LOW, MEDIUM, HIGH.
-// TODO 4 : Gérer les statuts OPEN, IN_PROGRESS, RESOLVED.
-// TODO 5 : Modifier les informations d'un incident.
-// TODO 6 : Consulter les incidents d'une livraison.
-// TODO 7 : Développer ce module avec le Skill IA spring-backend-feature.
+@Service
+public class IncidentService {
 
-// TODO [Yousra] : Ajouter les tests adaptés.
-// TODO [Yousra] : Connecter et tester la page Angular incidents.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Yousra
-// Fichier actuel : incident/service/IncidentService.java
+    private final IncidentRepository incidentRepository;
+    private final JdbcTemplate jdbcTemplate;
 
-// TODO [Yousra] : Implémenter les fonctionnalités CRUD.
-// TODO [Yousra] : Appliquer les règles métier du module.
-// TODO [Yousra] : Gérer les erreurs avec ResourceNotFoundException.
-// TODO [Yousra] : Écrire les tests unitaires du service.
+    public IncidentService(
+            IncidentRepository incidentRepository,
+            JdbcTemplate jdbcTemplate
+    ) {
+        this.incidentRepository = incidentRepository;
+        this.jdbcTemplate = jdbcTemplate;
+    }
 
-// TESTS UNITAIRES À CRÉER :
-// src/test/java/com/fleetops/incident/service/IncidentServiceTest.java
-// TODO : Tester la création.
-// TODO : Tester la récupération par ID.
-// TODO : Tester la modification.
-// TODO : Tester la suppression.
-// TODO : Tester les erreurs et les cas invalides.
+    public List<IncidentResponse> findAll() {
+        return incidentRepository.findAll()
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
 
-// FRONTEND ANGULAR :
-// TODO [Yousra] : Développer la page incidents.
-// TODO [Yousra] : Connecter les formulaires et listes aux endpoints REST.
+    public IncidentResponse findById(Long id) {
+        Incident incident = getIncident(id);
+        return toResponse(incident);
+    }
+
+    public List<IncidentResponse> findByRouteId(Long routeId) {
+        return incidentRepository.findByRouteId(routeId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public List<IncidentResponse> findByStatus(String status) {
+        return incidentRepository.findByStatus(status)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public IncidentResponse create(CreateIncidentRequest request) {
+        validateRouteExists(request.routeId());
+
+        Incident incident = new Incident(
+                request.routeId(),
+                request.type(),
+                request.description()
+        );
+
+        Incident savedIncident = incidentRepository.save(incident);
+
+        return toResponse(savedIncident);
+    }
+
+    public IncidentResponse update(
+            Long id,
+            UpdateIncidentRequest request
+    ) {
+        Incident incident = getIncident(id);
+
+        if ("RESOLVED".equals(incident.getStatus())
+                && !"RESOLVED".equals(request.status())) {
+            throw new BusinessRuleException(
+                    "A resolved incident cannot be reopened"
+            );
+        }
+
+        incident.setType(request.type());
+        incident.setDescription(request.description());
+
+        if ("RESOLVED".equals(request.status())
+                && !"RESOLVED".equals(incident.getStatus())) {
+            incident.setResolvedAt(LocalDateTime.now());
+        }
+
+        incident.setStatus(request.status());
+
+        Incident updatedIncident = incidentRepository.save(incident);
+
+        return toResponse(updatedIncident);
+    }
+
+    public void deleteById(Long id) {
+        if (!incidentRepository.existsById(id)) {
+            throw new ResourceNotFoundException(
+                    "Incident with id " + id + " not found"
+            );
+        }
+
+        incidentRepository.deleteById(id);
+    }
+
+    private Incident getIncident(Long id) {
+        return incidentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Incident with id " + id + " not found"
+                ));
+    }
+
+    private void validateRouteExists(Long routeId) {
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM routes WHERE id = ?",
+                Integer.class,
+                routeId
+        );
+
+        if (count == null || count == 0) {
+            throw new ResourceNotFoundException(
+                    "Route with id " + routeId + " not found"
+            );
+        }
+    }
+
+    private IncidentResponse toResponse(Incident incident) {
+        return new IncidentResponse(
+                incident.getId(),
+                incident.getRouteId(),
+                incident.getType(),
+                incident.getDescription(),
+                incident.getStatus(),
+                incident.getCreatedAt(),
+                incident.getResolvedAt()
+        );
+    }
+}

@@ -1,28 +1,26 @@
+
 package com.fleetops.incident.dto;
 
-// =====================================================
-// FLEETOPS — INCIDENT
-// Responsable : Yousra
-// Frontend Angular : incidents
-// =====================================================
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
-// TODO [Yousra] : Implémenter UpdateIncidentRequest.java
-// Champs métier proposés : id, delivery, type, description, severity, status, createdAt
+public record UpdateIncidentRequest(
 
-// TODO [Yousra] : Définir les champs du DTO selon son rôle.
-// TODO [Yousra] : Ajouter les validations nécessaires aux DTO de requête.
-// TODO [Yousra] : Ne pas exposer directement les entités JPA.
+        @NotBlank(message = "Incident type is required")
+        @Size(max = 50, message = "Type must not exceed 50 characters")
+        String type,
 
-// TODO [Yousra] : Ajouter les tests adaptés.
-// TODO [Yousra] : Connecter et tester la page Angular incidents.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Yousra
-// Fichier actuel : incident/dto/UpdateIncidentRequest.java
+        @NotBlank(message = "Description is required")
+        String description,
 
-// TODO [Yousra] : Définir les données de création, modification ou réponse.
-// TODO [Yousra] : Ajouter les validations Jakarta nécessaires.
-// TODO [Yousra] : Respecter les champs attendus par Angular.
+        @NotNull(message = "Status is required")
+        @Pattern(
+                regexp = "OPEN|IN_PROGRESS|RESOLVED",
+                message = "Status must be OPEN, IN_PROGRESS or RESOLVED"
+        )
+        String status
 
-// FRONTEND ANGULAR :
-// TODO [Yousra] : Développer la page incidents.
-// TODO [Yousra] : Connecter les formulaires et listes aux endpoints REST.
+) {
+}
