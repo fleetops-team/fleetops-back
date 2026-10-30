@@ -347,6 +347,33 @@ Commande :
 ```bash
 mvn clean test
 ```
+## Documentation Swagger / OpenAPI
+
+Le backend utilise Springdoc OpenAPI pour générer automatiquement la documentation interactive des endpoints REST.
+
+Après le démarrage de Spring Boot, la documentation est accessible aux adresses suivantes :
+
+- Swagger UI : `http://localhost:8080/swagger-ui/index.html`
+- Spécification OpenAPI : `http://localhost:8080/v3/api-docs`
+
+Swagger permet de consulter les routes disponibles, les méthodes HTTP, les paramètres et les schémas des requêtes et réponses.
+
+## Intégration continue — GitHub Actions
+
+Le projet dispose d'un workflow d'intégration continue défini dans `.github/workflows/backend-ci.yml`.
+
+Le workflow est déclenché automatiquement lors :
+
+- D'un push sur la branche `main`.
+- D'une Pull Request vers `main`.
+
+Il utilise Java 17 (Temurin) et exécute la commande `mvn -B clean test`.
+
+Les tests sont exécutés sur un environnement GitHub Actions Ubuntu avec les services nécessaires aux tests d'intégration.
+
+**Résultat :** workflow GitHub Actions exécuté avec succès le 30 octobre 2026.
+
+Le pipeline valide automatiquement les tests du backend avant la poursuite du développement. Aucun déploiement automatique en production n'est configuré.
 
 ## 10. Utilisation de l'intelligence artificielle
 
@@ -402,7 +429,5 @@ Les fonctionnalités suivantes ne sont pas présentées comme opérationnelles d
 - API complète de gestion des tournées.
 - Optimisation automatique des itinéraires.
 - Notifications.
-- Documentation Swagger/OpenAPI.
-- Pipeline CI/CD GitHub Actions.
 
 Elles peuvent constituer des évolutions ultérieures, sous réserve des priorités et du périmètre du projet.
