@@ -1,28 +1,116 @@
+
 package com.fleetops.incident.entity;
 
-// =====================================================
-// FLEETOPS — INCIDENT
-// Responsable : Yousra
-// Frontend Angular : incidents
-// =====================================================
+import java.time.LocalDateTime;
 
-// TODO [Yousra] : Implémenter Incident.java
-// Champs métier proposés : id, delivery, type, description, severity, status, createdAt
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 
-// TODO [Yousra] : Créer l'entité JPA avec ses champs.
-// TODO [Yousra] : Définir les relations entre entités.
-// TODO [Yousra] : Ajouter les contraintes de base de données.
+@Entity
+@Table(name = "incidents")
+public class Incident {
 
-// TODO [Yousra] : Ajouter les tests adaptés.
-// TODO [Yousra] : Connecter et tester la page Angular incidents.
-// ===== FICHIERS ET TESTS À RÉALISER =====
-// Responsable : Yousra
-// Fichier actuel : incident/entity/Incident.java
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-// TODO [Yousra] : Définir les champs et les types Java.
-// TODO [Yousra] : Ajouter @Entity, @Id et les contraintes JPA.
-// TODO [Yousra] : Créer les relations avec les autres entités.
+    @Column(name = "route_id")
+    private Long routeId;
 
-// FRONTEND ANGULAR :
-// TODO [Yousra] : Développer la page incidents.
-// TODO [Yousra] : Connecter les formulaires et listes aux endpoints REST.
+    @Column(nullable = false, length = 50)
+    private String type;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String description;
+
+    @Column(nullable = false, length = 30)
+    private String status = "OPEN";
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "resolved_at")
+    private LocalDateTime resolvedAt;
+
+    public Incident() {
+    }
+
+    public Incident(Long routeId, String type, String description) {
+        this.routeId = routeId;
+        this.type = type;
+        this.description = description;
+        this.status = "OPEN";
+        this.createdAt = LocalDateTime.now();
+    }
+
+    @PrePersist
+    public void prePersist() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
+        if (status == null) {
+            status = "OPEN";
+        }
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getRouteId() {
+        return routeId;
+    }
+
+    public void setRouteId(Long routeId) {
+        this.routeId = routeId;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public void setResolvedAt(LocalDateTime resolvedAt) {
+        this.resolvedAt = resolvedAt;
+    }
+}
