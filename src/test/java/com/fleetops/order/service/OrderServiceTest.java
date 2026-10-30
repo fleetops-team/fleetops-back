@@ -1,6 +1,24 @@
 
 package com.fleetops.order.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
+import org.mockito.Mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.fleetops.common.exception.BusinessRuleException;
 import com.fleetops.common.exception.ResourceNotFoundException;
 import com.fleetops.customer.entity.Customer;
 import com.fleetops.customer.repository.CustomerRepository;
@@ -9,20 +27,6 @@ import com.fleetops.order.dto.OrderResponse;
 import com.fleetops.order.dto.UpdateOrderRequest;
 import com.fleetops.order.entity.Order;
 import com.fleetops.order.repository.OrderRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
@@ -241,8 +245,8 @@ class OrderServiceTest {
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
         assertThrows(
-                IllegalArgumentException.class,
-                () -> orderService.updateStatus(10L, "CONFIRMED")
+                    BusinessRuleException.class,
+                    () -> orderService.updateStatus(10L, "CONFIRMED")
         );
 
         verify(orderRepository, never()).save(any(Order.class));
@@ -256,8 +260,9 @@ class OrderServiceTest {
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
 
         assertThrows(
-                IllegalArgumentException.class,
-                () -> orderService.updateStatus(10L, "PENDING")
+            BusinessRuleException.class,
+            () -> orderService.updateStatus(10L, "PENDING")
+
         );
 
         verify(orderRepository, never()).save(any(Order.class));
@@ -299,9 +304,9 @@ class OrderServiceTest {
         when(orderRepository.findById(10L)).thenReturn(Optional.of(order));
         when(orderRepository.hasDelivery(10L)).thenReturn(true);
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> orderService.deleteById(10L)
+        BusinessRuleException exception = assertThrows(
+            BusinessRuleException.class,
+            () -> orderService.deleteById(10L)
         );
 
         assertEquals(

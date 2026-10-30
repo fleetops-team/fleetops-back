@@ -1,15 +1,16 @@
 package com.fleetops.delivery.repository;
 
-import com.fleetops.delivery.entity.Delivery;
-import com.fleetops.delivery.entity.DeliveryStatus;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.fleetops.delivery.entity.Delivery;
+import com.fleetops.delivery.entity.DeliveryStatus;
 
 public interface DeliveryRepository extends JpaRepository<Delivery, Long> {
 
@@ -78,4 +79,11 @@ public interface DeliveryRepository extends JpaRepository<Delivery, Long> {
             limit 1
             """, nativeQuery = true)
     Optional<Long> findFirstAddressIdByOrderId(@Param("orderId") Long orderId);
+
+    @Query(value = """
+        SELECT COUNT(*) > 0
+        FROM route_stops
+        WHERE delivery_id = :deliveryId
+        """, nativeQuery = true)
+     boolean existsInRoute(@Param("deliveryId") Long deliveryId);
 }

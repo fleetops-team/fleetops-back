@@ -1,5 +1,13 @@
 package com.fleetops.delivery.service;
 
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.fleetops.common.exception.BusinessRuleException;
 import com.fleetops.common.exception.ResourceNotFoundException;
 import com.fleetops.delivery.dto.AssignDeliveryRequest;
@@ -16,13 +24,6 @@ import com.fleetops.order.entity.Order;
 import com.fleetops.order.repository.OrderRepository;
 import com.fleetops.vehicle.entity.Vehicle;
 import com.fleetops.vehicle.repository.VehicleRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 @Service
 @Transactional
@@ -208,13 +209,19 @@ public class DeliveryService {
 
         if (delivery.getStatus() == DeliveryStatus.IN_PROGRESS
                 || delivery.getStatus() == DeliveryStatus.DELIVERED) {
-            throw new BusinessRuleException(
-                    "A delivery that is in progress or delivered cannot be deleted"
-            );
+                throw new BusinessRuleException(
+                        "A delivery that is in progress or delivered cannot be deleted"
+                );
+        }
+
+        if (deliveryRepository.existsInRoute(id)) {
+                throw new BusinessRuleException(
+                        "Cannot delete delivery because it is assigned to a route"
+                );
         }
 
         deliveryRepository.delete(delivery);
-    }
+        }
 
     private Delivery getDeliveryOrThrow(Long id) {
         return deliveryRepository.findById(id)

@@ -1,47 +1,54 @@
 # FleetOps — Backend
 
-API REST de gestion de flotte et de livraisons, développée dans le cadre d'un projet universitaire.
+API REST de gestion logistique, de flotte et de livraisons, développée dans le cadre d'un projet universitaire.
 
-## Technologies
+## 1. Technologies
 
 - Java 17
-- Spring Boot
+- Spring Boot 3.1.3
 - Spring Data JPA / Hibernate
-- PostgreSQL
+- PostgreSQL 16 avec Docker Compose
 - Maven
-- Docker Compose
-- JUnit 5 et Mockito
+- Jakarta Validation
+- JUnit 5, Mockito et MockMvc
+- Testcontainers avec PostgreSQL pour les tests d'intégration
+- Angular pour le frontend, dans un dépôt séparé
 
-## Présentation
+## 2. Présentation
 
-FleetOps permet de gérer les clients, les commandes, les livraisons, les chauffeurs, les véhicules et les incidents liés aux livraisons.
+FleetOps permet de gérer les clients, les commandes, les livraisons, les chauffeurs, les véhicules et les incidents logistiques.
 
 Le backend suit une architecture en couches :
 
 `Controller → Service → Repository → PostgreSQL`
 
-Les échanges avec le frontend Angular s'effectuent via des API REST et des DTO.
+Chaque module métier utilise des DTO pour les échanges REST, des entités JPA pour la persistance et des Services pour les règles métier.
 
-## État d'avancement
+## 3. État d'avancement
 
-| Module | Responsable | Statut |
+| Module | Responsable | État |
 |---|---|---|
 | Customer | Yousra | CRUD développé et testé |
-| Order | Adam | CRUD développé, règles de transition de statut, validations et tests unitaires, contrôleur et intégration |
-| Delivery | Aya | Structure et TODO préparés |
-| Driver | Diarra | CRUD développé et testé |
-| Vehicle | Diarra | CRUD développé et testé |
-| Incident | Yousra | Structure et TODO préparés |
+| Order | Adam | CRUD, statuts, validations et tests |
+| Delivery | Aya | Création, affectation, suivi, règles métier et tests |
+| Driver | Diarra | CRUD, disponibilité et tests |
+| Vehicle | Diarra | CRUD, statuts et tests |
+| Incident | Yousra | CRUD, suivi des incidents et tests |
+
+Les six modules disposent de Controllers, DTO, entités, Repositories et Services.
+
+**Dernière validation : 181 tests réussis, 0 échec, 0 erreur, 0 test ignoré.**
 
 La répartition détaillée est disponible dans [BACKEND_TASKS.md](BACKEND_TASKS.md).
 
-## Installation
+## 4. Installation
 
 ### Prérequis
 
 - JDK 17
 - Maven
-- Docker Desktop
+- Docker Desktop avec Docker Compose
+- Git
 
 ### Cloner le dépôt
 
@@ -52,9 +59,21 @@ cd fleetops-back
 
 ### Configuration
 
-Consulter `.env.example` pour les variables d'environnement et `src/main/resources/application.properties` pour la configuration Spring Boot.
+Créer un fichier `.env` à partir de `.env.example` :
 
-Configurer les identifiants PostgreSQL nécessaires avant de démarrer l'application.
+```bash
+cp .env.example .env
+```
+
+Renseigner les variables de connexion PostgreSQL demandées par le projet, notamment :
+
+- `DATABASE_NAME`
+- `DATABASE_USER`
+- `DATABASE_PASSWORD`
+
+Vérifier également la configuration Spring Boot dans `src/main/resources/application.properties` et son adéquation avec les identifiants PostgreSQL.
+
+Le fichier `.env` contient des informations locales et ne doit pas être commité.
 
 ### Démarrer PostgreSQL
 
@@ -62,11 +81,24 @@ Configurer les identifiants PostgreSQL nécessaires avant de démarrer l'applica
 docker compose up -d
 ```
 
+Docker Compose utilise PostgreSQL 16 avec le port hôte `5433`, redirigé vers le port `5432` du conteneur.
+
+Lors de la première initialisation d'un volume PostgreSQL vide, les scripts suivants sont exécutés automatiquement :
+
+1. `database/schema.sql` — création des tables et contraintes.
+2. `database/data.sql` — insertion des données de démonstration.
+
+Les scripts ont été validés sur un conteneur PostgreSQL temporaire : 12 tables et 30 enregistrements de démonstration.
+
+**Important :** ces scripts d'initialisation ne sont pas rejoués automatiquement lorsque le volume PostgreSQL contient déjà une base initialisée. Ne pas supprimer un volume contenant des données à conserver.
+
 ### Exécuter le backend
 
 ```bash
 mvn spring-boot:run
 ```
+
+Le serveur expose les endpoints REST sous `/api`.
 
 ### Exécuter les tests
 
@@ -74,39 +106,55 @@ mvn spring-boot:run
 mvn clean test
 ```
 
-Le projet dispose de 72 tests (unitaires, contrôleurs et intégration) validés avec Java 17. Les tests d'intégration utilisent une base H2 en mémoire et ne nécessitent pas Docker.
-La dernière exécution validée de la suite complète comprend **47 tests réussis, 0 échec et 0 erreur**, incluant les tests Customer et Order ainsi qu'un test d'intégration HTTP.
+Les tests d'intégration PostgreSQL utilisent Testcontainers et des bases temporaires isolées. Docker doit être disponible, mais il n'est pas nécessaire de créer manuellement une base `fleetops_test` dans le conteneur principal.
 
-## Structure du projet
+## 5. Structure du projet
 
 ```text
-src/
-├── main/
-│   ├── java/com/fleetops/
-│   │   ├── common/exception/
-│   │   ├── customer/
-│   │   ├── order/
-│   │   ├── delivery/
-│   │   ├── driver/
-│   │   ├── vehicle/
-│   │   └── incident/
-│   └── resources/
-└── test/java/com/fleetops/
-    ├── customer/
-    └── order/
+fleetops-back/
+├── .agents/
+│   └── skills/
+│       └── spring-backend-feature/
+│           └── SKILL.md
+├── database/
+│   ├── schema.sql
+│   └── data.sql
+├── src/
+│   ├── main/
+│   │   ├── java/com/fleetops/
+│   │   │   ├── common/exception/
+│   │   │   ├── customer/
+│   │   │   ├── order/
+│   │   │   ├── delivery/
+│   │   │   ├── driver/
+│   │   │   ├── vehicle/
+│   │   │   └── incident/
+│   │   └── resources/
+│   └── test/java/com/fleetops/
+│       ├── customer/
+│       ├── order/
+│       ├── delivery/
+│       ├── driver/
+│       ├── vehicle/
+│       ├── incident/
+│       └── integration/
+├── docker-compose.yml
+├── pom.xml
+├── README.md
+└── BACKEND_TASKS.md
 ```
 
-Chaque module métier suit l'organisation suivante :
+Chaque module métier est organisé autour de cinq composants :
 
-- `controller` : endpoints REST
-- `dto` : données d'entrée et de sortie
-- `entity` : entités JPA
-- `repository` : accès aux données
-- `service` : logique métier
+- `controller` : endpoints REST et réponses HTTP.
+- `dto` : objets de requête et de réponse, notamment des Java Records.
+- `entity` : entités JPA.
+- `repository` : accès aux données.
+- `service` : logique métier et règles de gestion.
 
-## API REST
+## 6. API REST
 
-### Customer — Fonctionnalité développée
+### Customer
 
 Base URL : `/api/customers`
 
@@ -118,38 +166,7 @@ Base URL : `/api/customers`
 | PUT | `/api/customers/{id}` | Modifier un client |
 | DELETE | `/api/customers/{id}` | Supprimer un client |
 
-Un fichier `customer-test.http` est disponible pour tester les requêtes HTTP.
-
-### Driver — Fonctionnalité développée
-
-Base URL : /api/drivers
-
-| Méthode | Endpoint | Fonction |
-|---|---|---|
-| GET | /api/drivers | Lister les chauffeurs actifs |
-| GET | /api/drivers/available | Lister les chauffeurs disponibles |
-| GET | /api/drivers/{id} | Consulter un chauffeur |
-| POST | /api/drivers | Créer un chauffeur |
-| PUT | /api/drivers/{id} | Modifier un chauffeur |
-| PATCH | /api/drivers/{id}/availability | Modifier la disponibilité |
-| DELETE | /api/drivers/{id} | Supprimer un chauffeur (suppression logique) |
-
-### Vehicle — Fonctionnalité développée
-
-Base URL : /api/vehicles
-
-| Méthode | Endpoint | Fonction |
-|---|---|---|
-| GET | /api/vehicles | Lister les véhicules actifs |
-| GET | /api/vehicles/available | Lister les véhicules disponibles |
-| GET | /api/vehicles/{id} | Consulter un véhicule |
-| POST | /api/vehicles | Créer un véhicule |
-| PUT | /api/vehicles/{id} | Modifier un véhicule |
-| PATCH | /api/vehicles/{id}/status | Modifier le statut (AVAILABLE, IN_USE, MAINTENANCE) |
-| DELETE | /api/vehicles/{id} | Supprimer un véhicule (suppression logique) |
-
-Règles communes : un permis (Driver) ou une immatriculation (Vehicle) déjà utilisé retourne une erreur 409. Une ressource introuvable ou supprimée retourne une erreur 404. La suppression met le champ active à false afin de préserver les routes existantes.
-### Order — Fonctionnalité développée
+### Order
 
 Base URL : `/api/orders`
 
@@ -159,121 +176,233 @@ Base URL : `/api/orders`
 | GET | `/api/orders/{id}` | Consulter une commande |
 | POST | `/api/orders` | Créer une commande |
 | PUT | `/api/orders/{id}` | Modifier une commande |
-| PATCH | `/api/orders/{id}/status` | Modifier le statut d'une commande |
-| DELETE | `/api/orders/{id}` | Supprimer une commande selon les règles métier |
+| PATCH | `/api/orders/{id}/status` | Modifier le statut |
+| DELETE | `/api/orders/{id}` | Supprimer une commande si autorisé |
 
-Le module Order comprend la validation des requêtes, la vérification de l'existence du client associé, la gestion des transitions de statut et le contrôle de la suppression des commandes liées à une livraison.
+Statuts : `PENDING`, `CONFIRMED`, `CANCELLED`.
 
-Les transitions de statut autorisées sont :
+Transitions autorisées :
 
-- `PENDING` → `CONFIRMED`
-- `PENDING` → `CANCELLED`
-- `CONFIRMED` → `CANCELLED`
+- `PENDING → CONFIRMED`
+- `PENDING → CANCELLED`
+- `CONFIRMED → CANCELLED`
 
-Une commande `CANCELLED` ne peut pas être réactivée. Une commande liée à une livraison ne peut pas être supprimée.
+Une commande annulée ne peut pas être réactivée. Une commande associée à une livraison ne peut pas être supprimée.
 
-Les API des autres modules seront documentées au fur et à mesure de leur implémentation.
+Les conflits métier sont signalés par une réponse HTTP `409 Conflict`.
 
-## Base de données
+### Delivery
 
-La base PostgreSQL contient les données métier de FleetOps.
+Base URL : `/api/deliveries`
 
-Le dossier `database/` contient les scripts SQL du projet :
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | `/api/deliveries` | Lister les livraisons |
+| GET | `/api/deliveries/{id}` | Consulter une livraison |
+| POST | `/api/deliveries` | Créer une livraison |
+| PUT | `/api/deliveries/{id}` | Modifier une livraison |
+| PUT | `/api/deliveries/{id}/assignment` | Affecter chauffeur et véhicule |
+| PATCH | `/api/deliveries/{id}/status` | Modifier le statut |
+| DELETE | `/api/deliveries/{id}` | Supprimer une livraison si autorisé |
 
-- `schema.sql`
-- `data.sql`
+Règles métier principales :
 
-### Base de test pour l'intégration
+- Vérification de l'existence de la commande.
+- Vérification de la confirmation de la commande.
+- Contrôle de l'unicité de la livraison par commande.
+- Vérification de la disponibilité des chauffeurs et véhicules.
+- Détection des conflits de créneaux horaires.
+- Contrôle des transitions de statut.
+- Interdiction de supprimer une livraison en cours ou livrée.
+- Interdiction de supprimer une livraison associée à une tournée.
 
-Le test `OrderIntegrationTest` utilise une base PostgreSQL dédiée nommée `fleetops_test`, accessible sur le port `5433`.
+La vérification de l'association à une tournée est réalisée par `DeliveryRepository.existsInRoute()`, qui interroge la table `route_stops`.
 
-La base doit exister et son schéma doit être initialisé avant l'exécution des tests. La propriété `spring.jpa.hibernate.ddl-auto=validate` vérifie le schéma existant sans créer les tables.
+Cette requête a été validée par un test d'intégration PostgreSQL avec Testcontainers.
 
-Pour une nouvelle installation, créer une base vide `fleetops_test`, puis initialiser son schéma avec `database/schema.sql` après avoir vérifié sa compatibilité avec les entités JPA présentes.
+### Driver
 
-Ce script utilise des instructions `CREATE TABLE` classiques : ne pas le réexécuter sur une base déjà initialisée.
+Base URL : `/api/drivers`
 
-Le fichier `database/data.sql` contient des données de démonstration. Il n'est pas nécessaire pour lancer la suite automatisée de tests.
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | `/api/drivers` | Lister les chauffeurs actifs |
+| GET | `/api/drivers/available` | Lister les chauffeurs disponibles |
+| GET | `/api/drivers/{id}` | Consulter un chauffeur |
+| POST | `/api/drivers` | Créer un chauffeur |
+| PUT | `/api/drivers/{id}` | Modifier un chauffeur |
+| PATCH | `/api/drivers/{id}/availability` | Modifier sa disponibilité |
+| DELETE | `/api/drivers/{id}` | Désactiver un chauffeur |
 
-## Tests
+### Vehicle
 
-Le projet utilise JUnit 5, Mockito et les outils de test Spring.
+Base URL : `/api/vehicles`
 
-### Tests actuellement validés
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | `/api/vehicles` | Lister les véhicules actifs |
+| GET | `/api/vehicles/available` | Lister les véhicules disponibles |
+| GET | `/api/vehicles/{id}` | Consulter un véhicule |
+| POST | `/api/vehicles` | Créer un véhicule |
+| PUT | `/api/vehicles/{id}` | Modifier un véhicule |
+| PATCH | `/api/vehicles/{id}/status` | Modifier son statut |
+| DELETE | `/api/vehicles/{id}` | Désactiver un véhicule |
 
-| Classe de test | Nombre de tests |
-|---|---:|
-| `CustomerServiceTest` | 7 |
-| `CustomerControllerTest` | 8 |
-| `OrderServiceTest` | 16 |
-| `OrderControllerTest` | 15 |
-| `OrderIntegrationTest` | 1 |
-| **Total** | **47** |
+Les suppressions Driver et Vehicle sont logiques afin de préserver les références historiques.
 
-**Résultat de la dernière exécution : 47 tests réussis, 0 échec et 0 erreur.**
+### Incident
 
-Les tests du module Order couvrent les opérations CRUD, les validations des requêtes, les transitions de statut, les erreurs métier et la persistance en base de données via HTTP.
+Base URL : `/api/incidents`
 
-Pour exécuter l'ensemble des tests :
+| Méthode | Endpoint | Fonction |
+|---|---|---|
+| GET | `/api/incidents` | Lister les incidents |
+| GET | `/api/incidents/{id}` | Consulter un incident |
+| GET | `/api/incidents/route/{routeId}` | Lister les incidents d'une tournée |
+| GET | `/api/incidents/status/{status}` | Filtrer par statut |
+| POST | `/api/incidents` | Déclarer un incident |
+| PUT | `/api/incidents/{id}` | Modifier un incident |
+| DELETE | `/api/incidents/{id}` | Supprimer un incident |
+
+Statuts : `OPEN`, `IN_PROGRESS`, `RESOLVED`.
+
+Le module gère les transitions autorisées et renseigne la date de résolution lorsque l'incident est résolu.
+
+## 7. Gestion des erreurs
+
+Les erreurs sont centralisées dans `GlobalExceptionHandler`.
+
+| Situation | HTTP |
+|---|---|
+| Requête ou champ invalide | 400 Bad Request |
+| Ressource inexistante | 404 Not Found |
+| Conflit métier ou doublon | 409 Conflict |
+| Création réussie | 201 Created |
+| Lecture ou modification réussie | 200 OK |
+| Suppression réussie | 204 No Content |
+
+Les règles métier sont implémentées dans les Services et non dans les Controllers.
+
+## 8. Base de données
+
+Les scripts SQL sont disponibles dans `database/`.
+
+Le schéma comprend 12 tables :
+
+- `roles`
+- `users`
+- `customers`
+- `addresses`
+- `orders`
+- `order_items`
+- `vehicles`
+- `drivers`
+- `deliveries`
+- `routes`
+- `route_stops`
+- `incidents`
+
+Les clés étrangères et les contraintes assurent la cohérence des relations.
+
+Les tables `routes` et `route_stops` sont présentes dans le schéma, mais une API complète de gestion et d'optimisation des tournées n'est pas implémentée dans les six modules REST documentés.
+
+Les tables `roles` et `users` existent également, sans constituer à elles seules une authentification JWT opérationnelle.
+
+Les données de démonstration ne doivent pas être utilisées comme données ou identifiants de production.
+
+## 9. Tests
+
+Le projet utilise JUnit 5, Mockito, MockMvc, Spring Boot Test et Testcontainers.
+
+Les tests couvrent notamment :
+
+- Les opérations CRUD.
+- Les validations Jakarta.
+- Les codes HTTP et les erreurs métier.
+- Les transitions de statut.
+- Les relations entre ressources.
+- La disponibilité des chauffeurs et véhicules.
+- Les conflits de planification.
+- Les suppressions interdites.
+- La persistance et les requêtes PostgreSQL.
+
+Tests d'intégration identifiés :
+
+- `OrderIntegrationTest`
+- `DriverVehicleIntegrationTest`
+- `IncidentIntegrationTest`
+- `DeliveryRepositoryIntegrationTest`
+
+Le dernier test vérifie qu'une livraison est correctement détectée comme associée ou non à une tournée.
+
+**Dernière exécution complète validée le 30 octobre 2026 :**
+
+```text
+Tests run: 181, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
+
+Commande :
 
 ```bash
 mvn clean test
 ```
 
-Le test d'intégration nécessite une base PostgreSQL `fleetops_test` correctement initialisée.
-
-## Utilisation de l'intelligence artificielle
-
-Le projet intègre une démarche de développement assisté par IA.
+## 10. Utilisation de l'intelligence artificielle
 
 ### Skill IA — Spring Backend Feature
 
-Fichier :
+Le projet contient le fichier :
 
 `.agents/skills/spring-backend-feature/SKILL.md`
 
-Ce Skill définit les conventions à respecter pour développer une fonctionnalité backend Spring Boot : architecture, DTO, validation, gestion des erreurs et tests.
+Ce Skill décrit une procédure de développement d'une fonctionnalité Spring Boot, notamment :
 
-Le module Incident est prévu comme cas d'utilisation du Skill.
+- L'organisation Controller, Service, Repository.
+- La création de DTO et d'entités.
+- Les validations.
+- Les exceptions et les codes HTTP.
+- Les règles métier.
+- Les tests et les vérifications avant intégration.
 
-### Bilan de l'utilisation de l'IA
+Il s'agit d'un **Skill d'assistance au développement**, et non d'un moteur d'intelligence artificielle utilisé par les clients de l'application.
 
-À compléter après utilisation effective du Skill :
+### Utilisation documentée
 
-- Outil IA utilisé
-- Fonctionnalités générées ou assistées
-- Prompts et instructions utilisés
-- Vérifications et corrections humaines
-- Tests réalisés
-- Avantages et limites observés
+Pour les modules Driver et Vehicle, un assistant IA Claude a été utilisé avec le Skill et le module Customer comme références.
 
-### Modules Driver et Vehicle (Diarra)
+Les développements assistés ont notamment porté sur les entités, DTO, Repositories, Services, Controllers et tests.
 
-Outil utilisé : Claude (assistant IA). Le contenu du Skill spring-backend-feature et les fichiers du module Customer lui ont été fournis comme référence.
+Les résultats ont été relus et vérifiés par des tests Maven.
 
-Fonctionnalités assistées : entités, repositories, DTO (records avec Jakarta Validation), services, contrôleurs REST, tests unitaires (JUnit 5, Mockito, MockMvc) et test d'intégration (H2).
+Pour les autres modules, les détails des outils, prompts et interventions humaines pourront être ajoutés par les membres concernés afin de constituer un bilan d'utilisation de l'IA vérifiable.
 
-Conventions du Skill appliquées : architecture en couches, DTO sans exposition des entités JPA, réutilisation de ResourceNotFoundException et de GlobalExceptionHandler, codes HTTP REST, tests de réussite et d'erreur, exécution de mvn test avant chaque commit.
+## 11. Organisation GitHub
 
-Vérifications humaines : alignement des entités sur schema.sql, exécution des 72 tests, relecture du code, ajout de DuplicateResourceException et d'un handler 409 dans le package common.
+Le projet utilise un dépôt backend distinct du frontend Angular.
 
-Limites observées : Java 25 incompatible avec Mockito (Java 17 requis) ; les tests d'intégration utilisent H2 et non PostgreSQL, donc le démarrage complet avec PostgreSQL doit être validé séparément.
+Chaque membre travaille sur une branche dédiée, puis soumet une Pull Request vers `main`.
 
-## Organisation GitHub
+Les modifications sont relues et testées avant fusion.
 
-Chaque membre travaille sur une branche dédiée, puis propose une Pull Request vers `main`.
+## 12. Équipe
 
-Les modifications doivent être compilées et testées avant leur fusion.
+| Membre | Responsabilités backend |
+|---|---|
+| Yousra | Customer, Incident, Skill IA |
+| Adam | Order |
+| Aya | Delivery |
+| Diarra | Driver, Vehicle |
 
-## Équipe
+## 13. Limites et évolutions possibles
 
-- Yousra — Customer, Incident, Skill IA
-- Adam — Order
-- Aya — Delivery
-- Diarra — Driver et Vehicle
+Les fonctionnalités suivantes ne sont pas présentées comme opérationnelles dans cette version :
 
-## État du projet
+- Authentification et autorisation JWT.
+- API complète de gestion des tournées.
+- Optimisation automatique des itinéraires.
+- Notifications.
+- Documentation Swagger/OpenAPI.
+- Pipeline CI/CD GitHub Actions.
 
-Projet en cours de développement.
-
-**Date limite de livraison : 30 octobre 2026.**
+Elles peuvent constituer des évolutions ultérieures, sous réserve des priorités et du périmètre du projet.
