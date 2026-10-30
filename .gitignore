@@ -18,3 +18,6 @@ buildNumber.properties
 .idea/
 .env
 .DS_Store
+
+# VS Code local settings
+.vscode/
