@@ -37,7 +37,7 @@ Chaque module métier utilise des DTO pour les échanges REST, des entités JPA 
 
 Les six modules disposent de Controllers, DTO, entités, Repositories et Services.
 
-**Dernière validation : 181 tests réussis, 0 échec, 0 erreur, 0 test ignoré.**
+**Dernière validation : 186 tests réussis, 0 échec, 0 erreur, 0 test ignoré.**
 
 La répartition détaillée est disponible dans [BACKEND_TASKS.md](BACKEND_TASKS.md).
 
@@ -338,7 +338,7 @@ Le dernier test vérifie qu'une livraison est correctement détectée comme asso
 **Dernière exécution complète validée le 30 octobre 2026 :**
 
 ```text
-Tests run: 181, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 186, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
