@@ -15,9 +15,23 @@ buildNumber.properties
 .project
 # JDT-specific (Eclipse Java Development Tools)
 .classpath
+# IDEs and editors
 .idea/
-.env
-.DS_Store
-
-# VS Code local settings
 .vscode/
+.settings/
+.history/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Local certificates and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# System files
+.DS_Store
+Thumbs.db
