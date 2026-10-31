@@ -17,8 +17,10 @@ INSERT INTO roles (name) VALUES
 -- =========================
 INSERT INTO users (first_name, last_name, email, password, role_id)
 VALUES
-    ('Admin', 'FleetOps', 'admin@fleetops.com', 'password', 1),
-    ('Sophie', 'Martin', 'sophie.martin@fleetops.com', 'password', 2);
+    ('Admin', 'FleetOps', 'admin@fleetops.com',
+     '$2a$10$olg3xdKnC5E9YnKg4BExwuM8IwmIsYIyHnrZyqb/31GcGB90jJhdm', 1),
+    ('Sophie', 'Martin', 'sophie.martin@fleetops.com',
+     '$2a$10$GORu610xnyWmjM3ImQ0XAusSQjnJLPN.bmTune3/dfz8YUL8C4ayS', 2);
 
 
 -- =========================

@@ -1,14 +1,13 @@
 package com.fleetops.integration;
 
-import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.transaction.annotation.Transactional;
-
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -16,6 +15,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.jayway.jsonpath.JsonPath;
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:fleetops_test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
@@ -26,13 +28,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 @AutoConfigureMockMvc
 @Transactional
+@WithMockUser(
+    username = "logistics@fleetops.com",
+    roles = {"LOGISTICS_MANAGER"}
+)
 class DriverVehicleIntegrationTest {
-
     @Autowired
     private MockMvc mockMvc;
 
     private long createDriver(String licenseNumber) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/drivers")
+                        .with(csrf())
                         .contentType("application/json")
                         .content("""
                                 {
@@ -51,6 +57,7 @@ class DriverVehicleIntegrationTest {
 
     private long createVehicle(String registrationNumber) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/vehicles")
+                        .with(csrf())
                         .contentType("application/json")
                         .content("""
                                 {
@@ -76,6 +83,7 @@ class DriverVehicleIntegrationTest {
                 .andExpect(jsonPath("$.available").value(true));
 
         mockMvc.perform(patch("/api/drivers/" + id + "/availability")
+                        .with(csrf())
                         .contentType("application/json")
                         .content("{\"available\": false}"))
                 .andExpect(status().isOk())
@@ -85,7 +93,8 @@ class DriverVehicleIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == " + id + ")]").isEmpty());
 
-        mockMvc.perform(delete("/api/drivers/" + id))
+        mockMvc.perform(delete("/api/drivers/" + id)
+                        .with(csrf()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/drivers/" + id))
@@ -98,6 +107,7 @@ class DriverVehicleIntegrationTest {
         createDriver("DRV-902");
 
         mockMvc.perform(post("/api/drivers")
+                        .with(csrf())
                         .contentType("application/json")
                         .content("""
                                 {
@@ -114,6 +124,7 @@ class DriverVehicleIntegrationTest {
     @Test
     void shouldRejectInvalidDriverData() throws Exception {
         mockMvc.perform(post("/api/drivers")
+                        .with(csrf())
                         .contentType("application/json")
                         .content("""
                                 {
@@ -136,6 +147,7 @@ class DriverVehicleIntegrationTest {
                 .andExpect(jsonPath("$.status").value("AVAILABLE"));
 
         mockMvc.perform(put("/api/vehicles/" + id)
+                        .with(csrf())
                         .contentType("application/json")
                         .content("""
                                 {
@@ -154,12 +166,14 @@ class DriverVehicleIntegrationTest {
                 .andExpect(jsonPath("$[?(@.id == " + id + ")]").isEmpty());
 
         mockMvc.perform(patch("/api/vehicles/" + id + "/status")
+                        .with(csrf())
                         .contentType("application/json")
                         .content("{\"status\": \"IN_USE\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("IN_USE"));
 
-        mockMvc.perform(delete("/api/vehicles/" + id))
+        mockMvc.perform(delete("/api/vehicles/" + id)
+                        .with(csrf()))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/vehicles/" + id))
@@ -171,6 +185,7 @@ class DriverVehicleIntegrationTest {
         createVehicle("IT-002-AA");
 
         mockMvc.perform(post("/api/vehicles")
+                        .with(csrf())
                         .contentType("application/json")
                         .content("""
                                 {

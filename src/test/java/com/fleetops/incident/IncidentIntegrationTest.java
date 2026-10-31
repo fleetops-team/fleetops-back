@@ -8,17 +8,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -29,8 +30,9 @@ import com.fleetops.incident.repository.IncidentRepository;
 
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-class IncidentIntegrationTest {
+@AutoConfigureMockMvc
 
+class IncidentIntegrationTest {
     @Container
     static final PostgreSQLContainer<?> postgres =
             new PostgreSQLContainer<>("postgres:15-alpine")
@@ -51,7 +53,7 @@ class IncidentIntegrationTest {
     private int port;
 
     @Autowired
-    private TestRestTemplate restTemplate;
+    private MockMvc mockMvc;
 
     @Autowired
     private IncidentRepository incidentRepository;
@@ -84,21 +86,22 @@ class IncidentIntegrationTest {
                     }
                     """.formatted(routeId);
 
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
+            var response = mockMvc.perform(
+                MockMvcRequestBuilders.post("/api/incidents")
+                        .with(user("logistics@fleetops.com")
+                                .roles("LOGISTICS_MANAGER"))
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody)
+                )
+                .andExpect(status().isCreated())
+                .andReturn()
+                .getResponse();
 
-            ResponseEntity<String> response = restTemplate.exchange(
-                    "http://localhost:" + port + "/api/incidents",
-                    HttpMethod.POST,
-                    new HttpEntity<>(requestBody, headers),
-                    String.class
-            );
-
-            assertEquals(201, response.getStatusCode().value());
-            assertNotNull(response.getBody());
-
+            assertEquals(201, response.getStatus());
+            assertNotNull(response.getContentAsString());
             JsonNode responseJson =
-                    objectMapper.readTree(response.getBody());
+                objectMapper.readTree(response.getContentAsString());
 
             assertTrue(responseJson.hasNonNull("id"));
             assertEquals(routeId, responseJson.get("routeId").asLong());
