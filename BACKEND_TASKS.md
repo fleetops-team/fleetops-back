@@ -1,12 +1,12 @@
 # FleetOps — Répartition et suivi des tâches Backend
 
-**Technologies :** Java 17, Spring Boot 3.1.3, Spring Data JPA, Hibernate, PostgreSQL, Maven, Docker Compose.
+**Projet académique — Module Java — 2026**
 
-**Date limite :** 30 octobre 2026.
+**Technologies :** Java 17, Spring Boot 3.1.3, Spring Data JPA, Hibernate, Spring Security, PostgreSQL 16, Maven et Docker Compose.
 
-**Dernière validation backend :** 181 tests réussis, 0 échec, 0 erreur, 0 test ignoré.
+**Dernière validation backend documentée :** 186 tests réussis, 0 échec, 0 erreur, 0 test ignoré.
 
-## 1. Yousra — Customer, Incident et Skill IA
+## 1. Yousra Ameur — Customer, Incident et Skill IA
 
 ### Customer — Terminé
 
@@ -38,10 +38,14 @@
 - [x] Création du fichier `.agents/skills/spring-backend-feature/SKILL.md`.
 - [x] Définition des conventions d'architecture Spring Boot.
 - [x] Documentation des étapes de développement et de validation.
-- [x] Référence au Skill dans le README.
-- [ ] Compléter, si nécessaire, le bilan détaillé des prompts et interventions humaines de chaque membre.
+- [x] Utilisation du Skill pour accompagner les modules Driver et Vehicle.
+- [x] Utilisation du Skill avec GitHub Copilot pour la revue du module Customer.
+- [x] Exécution de 22 tests ciblés lors de cette revue.
+- [x] Identification des améliorations possibles.
+- [x] Documentation de l'utilisation de l'IA dans le README.
+- [x] Présentation des avantages, limites et conclusions de l'assistance IA.
 
-## 2. Adam — Order
+## 2. Adam Azouzi — Order
 
 ### Module Order — Terminé
 
@@ -67,7 +71,7 @@
 - [x] Utilisation de HTTP 409 pour les transitions interdites et suppressions bloquées.
 - [x] Adaptation des tests concernés.
 
-## 3. Aya — Delivery
+## 3. Aya Ait El Cadi — Delivery
 
 ### Module Delivery — Terminé
 
@@ -99,7 +103,7 @@
 - [x] Création de `DeliveryRepositoryIntegrationTest`.
 - [x] Validation de la requête Repository avec PostgreSQL et Testcontainers.
 
-## 4. Diarra — Driver et Vehicle
+## 4. Mame Diarra NDIAYE — Driver et Vehicle
 
 ### Driver — Terminé
 
@@ -165,7 +169,20 @@
 
 **Remarque :** les scripts d'initialisation automatique ne sont exécutés que lorsque le répertoire de données PostgreSQL est vide.
 
-## 7. Tests et qualité
+## 7. Sécurité et authentification
+
+- [x] Intégration de Spring Security.
+- [x] Authentification par session HTTP.
+- [x] Gestion de la connexion et de la déconnexion.
+- [x] Hachage des mots de passe avec BCrypt.
+- [x] Protection CSRF.
+- [x] Gestion des rôles ADMIN et LOGISTICS_MANAGER.
+- [x] Protection des endpoints nécessitant une authentification.
+- [x] Endpoints d'authentification sous `/api/auth`.
+
+**Choix technique :** l'application utilise des sessions HTTP et non une authentification JWT.
+
+## 8. Tests et qualité
 
 ### Vérifications effectuées
 
@@ -182,22 +199,54 @@
 - [x] Validation de `existsInRoute()` sur une base PostgreSQL temporaire.
 - [x] Exécution de `mvn clean test`.
 
-### Dernier résultat
+### Dernier résultat documenté
 
 ```text
-Tests run: 181, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 186, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
-Date : 30 octobre 2026.
+**Date :** 30 octobre 2026.
 
-## 8. Organisation GitHub
+Les tests d'intégration utilisant Testcontainers nécessitent Docker.
 
-Dépôt backend :
+## 9. Documentation API et intégration continue
 
-`https://github.com/fleetops-team/fleetops-back`
+### Swagger / OpenAPI
 
-Branches de travail utilisées :
+- [x] Intégration de Springdoc OpenAPI.
+- [x] Documentation des endpoints REST.
+- [x] Mise à disposition de Swagger UI.
+- [x] Exposition de la spécification OpenAPI.
+
+**Swagger UI :** `http://localhost:8080/swagger-ui/index.html`
+
+**OpenAPI :** `http://localhost:8080/v3/api-docs`
+
+### GitHub Actions
+
+- [x] Création du workflow `.github/workflows/backend-ci.yml`.
+- [x] Configuration de Java 17 Temurin.
+- [x] Exécution automatique des tests Maven.
+- [x] Déclenchement sur les push vers `main`.
+- [x] Déclenchement sur les Pull Requests vers `main`.
+- [x] Exécution réussie documentée le 30 octobre 2026.
+
+**Commande exécutée :**
+
+```bash
+mvn -B clean test
+```
+
+Le workflow assure l'intégration continue. Aucun déploiement automatique en production n'est configuré.
+
+## 10. Organisation GitHub
+
+**Dépôt backend :**
+
+https://github.com/fleetops-team/fleetops-back
+
+**Branches de travail utilisées :**
 
 - `yousra/backend-setup`
 - `yousra/incident`
@@ -207,32 +256,7 @@ Branches de travail utilisées :
 
 Les fonctionnalités sont intégrées via Pull Requests après revue et validation des tests.
 
-### Finalisation de la branche backend
-
-- [x] Corrections techniques Order et Delivery.
-- [x] Validation des tests Maven.
-- [x] Validation PostgreSQL et Docker.
-- [ ] Vérifier le diff Git final.
-- [ ] Créer le commit de finalisation.
-- [ ] Pousser la branche après validation.
-- [ ] Vérifier la Pull Request avant toute fusion.
-
-## 9. Fonctionnalités hors du périmètre implémenté
-
-Les éléments suivants ne sont pas à considérer comme terminés dans cette version du backend :
-
-- [ ] Authentification et autorisation JWT.
-- [ ] Controllers et Services complets pour les tournées.
-- [ ] Optimisation automatique des tournées.
-- [ ] Notifications.
-- [ ] Documentation Swagger/OpenAPI.
-- [ ] Pipeline CI/CD GitHub Actions.
-
-Les tables SQL correspondantes à certaines fonctionnalités peuvent déjà exister, sans que les API associées soient implémentées.
-
-Ces éléments sont des évolutions possibles et non des fonctionnalités validées.
-
-## 10. Critères de validation
+## 11. Critères de validation
 
 Un module backend est considéré comme validé lorsque :
 
@@ -243,4 +267,10 @@ Un module backend est considéré comme validé lorsque :
 5. Les tests associés réussissent.
 6. Son fonctionnement est documenté.
 
-**Bilan : les six modules métier principaux sont développés et la suite backend de 181 tests est validée.**
+**Bilan :** les six modules métier principaux sont développés. Le backend comprend également une authentification par session HTTP, une documentation OpenAPI et un workflow d'intégration continue. La dernière suite de tests documentée compte 186 tests réussis.
+
+---
+
+**FleetOps — Projet académique du module Java — 2026**
+
+**Équipe : Yousra Ameur · Adam Azouzi · Aya Ait El Cadi · Mame Diarra NDIAYE**

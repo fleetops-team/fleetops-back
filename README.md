@@ -1,160 +1,581 @@
-# FleetOps — Backend
+# FleetOps — Application de gestion logistique
 
-API REST de gestion logistique, de flotte et de livraisons, développée dans le cadre d'un projet universitaire.
+**Projet académique réalisé dans le cadre du module Java — 2026**
 
-## 1. Technologies
+FleetOps est une application web fullstack développée dans le cadre du **module Java**. Elle permet de centraliser et de simplifier la gestion des opérations logistiques d'une entreprise : clients, commandes, livraisons, chauffeurs, véhicules et incidents.
 
-- Java 17
-- Spring Boot 3.1.3
-- Spring Data JPA / Hibernate
-- PostgreSQL 16 avec Docker Compose
-- Maven
-- Jakarta Validation
-- JUnit 5, Mockito et MockMvc
-- Testcontainers avec PostgreSQL pour les tests d'intégration
-- Angular pour le frontend, dans un dépôt séparé
+Le projet repose sur une architecture client-serveur, avec un backend développé en **Java 17, Spring Boot 3.1.3 et PostgreSQL 16**, et un frontend développé avec **Angular 20 et TypeScript**.
 
-## 2. Présentation
+## Équipe du projet
 
-FleetOps permet de gérer les clients, les commandes, les livraisons, les chauffeurs, les véhicules et les incidents logistiques.
+| Membre | Responsabilités backend |
+|---|---|
+| Yousra Ameur | Customer, Incident, Skill IA |
+| Adam Azouzi | Order |
+| Aya Ait El Cadi | Delivery |
+| Mame Diarra NDIAYE | Driver, Vehicle |
 
-Le backend suit une architecture en couches :
+## Dépôts GitHub
 
-`Controller → Service → Repository → PostgreSQL`
+- **Backend :** https://github.com/fleetops-team/fleetops-back
+- **Frontend :** https://github.com/fleetops-team/fleetops-front
 
-Chaque module métier utilise des DTO pour les échanges REST, des entités JPA pour la persistance et des Services pour les règles métier.
+Les deux dépôts sont nécessaires pour exécuter l'application complète.
 
-## 3. État d'avancement
+---
 
-| Module | Responsable | État |
-|---|---|---|
-| Customer | Yousra | CRUD développé et testé |
-| Order | Adam | CRUD, statuts, validations et tests |
-| Delivery | Aya | Création, affectation, suivi, règles métier et tests |
-| Driver | Diarra | CRUD, disponibilité et tests |
-| Vehicle | Diarra | CRUD, statuts et tests |
-| Incident | Yousra | CRUD, suivi des incidents et tests |
+## 1. Présentation de l'application
 
-Les six modules disposent de Controllers, DTO, entités, Repositories et Services.
+### 1.1 Contexte et objectifs
 
-**Dernière validation : 186 tests réussis, 0 échec, 0 erreur, 0 test ignoré.**
+Dans une entreprise de transport, la gestion des clients, des commandes, des livraisons et des ressources logistiques nécessite une coordination entre plusieurs opérations.
 
-La répartition détaillée est disponible dans [BACKEND_TASKS.md](BACKEND_TASKS.md).
+FleetOps propose une interface centralisée permettant aux administrateurs et responsables logistiques de gérer ces activités.
 
-## 4. Installation
+Les objectifs sont de :
 
-### Prérequis
+- Centraliser les informations logistiques.
+- Faciliter la gestion des clients et des commandes.
+- Suivre les livraisons et leurs statuts.
+- Affecter les chauffeurs et véhicules disponibles.
+- Gérer les ressources de la flotte.
+- Déclarer et suivre les incidents.
+- Sécuriser l'accès aux fonctionnalités selon les rôles.
 
-- JDK 17
-- Maven
-- Docker Desktop avec Docker Compose
-- Git
+### 1.2 Fonctionnalités implémentées
 
-### Cloner le dépôt
+| Module | Fonctionnalités principales |
+|---|---|
+| **Customer** | Création, consultation, modification et suppression des clients |
+| **Order** | Gestion des commandes, statuts et validations |
+| **Delivery** | Création des livraisons, affectation des chauffeurs et véhicules, suivi |
+| **Driver** | Gestion des chauffeurs et de leur disponibilité |
+| **Vehicle** | Gestion des véhicules et de leurs statuts |
+| **Incident** | Déclaration, consultation et suivi des incidents |
+| **Authentication** | Connexion et déconnexion sécurisées |
+| **Authorization** | Gestion des accès selon les rôles |
+
+### 1.3 Interface frontend
+
+L'interface Angular comporte plusieurs pages :
+
+- Page de connexion.
+- Tableau de bord.
+- Gestion des clients.
+- Gestion des commandes.
+- Gestion des livraisons.
+- Gestion des chauffeurs.
+- Gestion des véhicules.
+- Gestion des incidents.
+
+Le frontend communique avec le backend via des requêtes HTTP vers les endpoints REST.
+
+---
+
+## 2. Stack technique
+
+### Backend
+
+| Technologie | Version / Utilisation |
+|---|---|
+| Java | 17 |
+| Spring Boot | 3.1.3 |
+| Spring Web | API REST |
+| Spring Data JPA | Accès aux données |
+| Hibernate | Mapping objet-relationnel |
+| PostgreSQL | 16 |
+| Maven | Compilation et dépendances |
+| Spring Security | Authentification et autorisation |
+| BCrypt | Hachage des mots de passe |
+| Jakarta Validation | Validation des données |
+| JUnit 5 | Tests automatisés |
+| Mockito | Tests unitaires |
+| MockMvc | Tests des contrôleurs |
+| Testcontainers | Tests d'intégration PostgreSQL |
+| Springdoc OpenAPI | Documentation Swagger |
+| GitHub Actions | Intégration continue |
+
+### Frontend
+
+- Angular 20
+- TypeScript
+- HTML / CSS
+- Services Angular pour les appels API
+- Navigation entre plusieurs pages
+
+### Outils
+
+- Git et GitHub
+- Docker Desktop / Docker Engine
+- Docker Compose
+- PostgreSQL
+- IntelliJ IDEA ou Visual Studio Code
+- GitHub Actions
+- Assistant IA et Skill personnalisé pour certaines tâches de développement
+
+---
+
+## 3. Architecture de l'application
+
+### 3.1 Architecture générale
+
+```text
+                  UTILISATEUR
+                       |
+                       v
+              FRONTEND ANGULAR
+                localhost:4200
+                       |
+                 HTTP / REST
+                       |
+                       v
+             BACKEND SPRING BOOT
+                localhost:8080
+                       |
+                       v
+                 PostgreSQL
+                localhost:5433
+```
+
+Le frontend et le backend sont organisés dans deux dépôts indépendants.
+
+### 3.2 Architecture backend 3-tiers
+
+Le backend respecte une architecture en trois couches principales :
+
+```text
+Controller
+    |
+    v
+Service
+    |
+    v
+Repository
+    |
+    v
+PostgreSQL
+```
+
+**Couche de présentation — Controller**
+
+- Expose les endpoints REST.
+- Reçoit les requêtes HTTP.
+- Utilise les DTO pour les échanges.
+- Retourne les réponses et codes HTTP appropriés.
+
+**Couche métier — Service**
+
+- Contient les règles métier.
+- Effectue les validations fonctionnelles.
+- Vérifie les relations entre les ressources.
+- Gère les transitions de statut et les conflits métier.
+
+**Couche d'accès aux données — Repository**
+
+- Utilise Spring Data JPA.
+- Effectue les opérations de persistance.
+- Communique avec PostgreSQL via Hibernate.
+
+Les entités JPA représentent les données persistées et les DTO représentent les données échangées avec les clients de l'API.
+
+**Principe appliqué : la logique métier est placée dans les Services et non dans les Controllers.**
+
+---
+
+## 4. Installation et démarrage — Guide pas à pas
+
+Cette procédure permet de lancer FleetOps sur **Windows, macOS ou Linux**.
+
+### Étape 1 — Installer les prérequis
+
+Installer les outils suivants :
+
+| Outil | Version requise |
+|---|---|
+| Git | Version récente |
+| Java JDK | 17 |
+| Maven | Compatible Java 17 |
+| Docker | Docker Desktop ou Docker Engine |
+| Docker Compose | Compose V2 |
+| Node.js / npm | Version compatible avec Angular 20 |
+
+Vérifier les installations dans un terminal :
+
+```bash
+git --version
+java -version
+mvn -version
+docker --version
+docker compose version
+node --version
+npm --version
+```
+
+**Important :** Maven doit utiliser Java 17 pour le backend.
+
+#### Configuration de Java 17 sur macOS
+
+Si plusieurs versions de Java sont installées :
+
+```bash
+export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
+#### Configuration de Java 17 sur Windows
+
+Installer un JDK 17 et configurer la variable d'environnement
+`JAVA_HOME` si nécessaire.
+
+Vérifier que Java et Maven utilisent la bonne version :
+
+```powershell
+java -version
+mvn -version
+```
+
+#### Configuration de Java 17 sur Linux
+
+Configurer `JAVA_HOME` vers le JDK 17 installé, si nécessaire.
+
+Exemple pour une installation Debian/Ubuntu :
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+export PATH="$JAVA_HOME/bin:$PATH"
+```
+
+Adapter le chemin à l'installation locale.
+
+Sur tous les systèmes, vérifier :
+
+```bash
+java -version
+mvn -version
+```
+
+### Étape 2 — Cloner les dépôts
+
+Ouvrir un terminal dans le dossier où installer le projet.
 
 ```bash
 git clone https://github.com/fleetops-team/fleetops-back.git
+git clone https://github.com/fleetops-team/fleetops-front.git
+```
+
+Les dossiers obtenus sont :
+
+```text
+fleetops-back/
+fleetops-front/
+```
+
+Entrer dans le backend :
+
+```bash
 cd fleetops-back
 ```
 
-### Configuration
+### Étape 3 — Créer le fichier d'environnement
 
-Créer un fichier `.env` à partir de `.env.example` :
+Le dépôt contient un fichier `.env.example`.
+
+Créer une copie locale nommée `.env`.
+
+**Sur macOS / Linux :**
 
 ```bash
 cp .env.example .env
 ```
 
-Renseigner les variables de connexion PostgreSQL demandées par le projet, notamment :
+**Sur Windows PowerShell :**
 
-- `DATABASE_NAME`
-- `DATABASE_USER`
-- `DATABASE_PASSWORD`
+```powershell
+Copy-Item .env.example .env
+```
 
-Vérifier également la configuration Spring Boot dans `src/main/resources/application.properties` et son adéquation avec les identifiants PostgreSQL.
+**Sur Windows CMD :**
 
-Le fichier `.env` contient des informations locales et ne doit pas être commité.
+```cmd
+copy .env.example .env
+```
 
-### Démarrer PostgreSQL
+Ouvrir ensuite `.env` dans un éditeur de texte.
+
+Configuration attendue :
+
+```dotenv
+DATABASE_NAME=fleetops
+DATABASE_USER=fleetops
+DATABASE_PASSWORD=your_local_password
+```
+
+Remplacer `your_local_password` par un mot de passe local.
+
+Le même mot de passe doit être utilisé par PostgreSQL et Spring Boot.
+
+**Sécurité :** ne pas publier le fichier `.env` sur GitHub.
+
+### Étape 4 — Démarrer la base PostgreSQL
+
+Lancer Docker Desktop sur Windows ou macOS, ou s'assurer que Docker Engine fonctionne sur Linux.
+
+Dans le dossier `fleetops-back`, exécuter :
 
 ```bash
 docker compose up -d
 ```
 
-Docker Compose utilise PostgreSQL 16 avec le port hôte `5433`, redirigé vers le port `5432` du conteneur.
+Cette commande démarre PostgreSQL à partir du fichier `docker-compose.yml`.
 
-Lors de la première initialisation d'un volume PostgreSQL vide, les scripts suivants sont exécutés automatiquement :
+Vérifier les conteneurs :
 
-1. `database/schema.sql` — création des tables et contraintes.
-2. `database/data.sql` — insertion des données de démonstration.
+```bash
+docker compose ps
+```
 
-Les scripts ont été validés sur un conteneur PostgreSQL temporaire : 12 tables et 30 enregistrements de démonstration.
+Configuration de la base :
 
-**Important :** ces scripts d'initialisation ne sont pas rejoués automatiquement lorsque le volume PostgreSQL contient déjà une base initialisée. Ne pas supprimer un volume contenant des données à conserver.
+| Paramètre | Valeur |
+|---|---|
+| SGBD | PostgreSQL 16 |
+| Nom de la base | `fleetops` |
+| Port PostgreSQL dans Docker | `5432` |
+| Port accessible depuis la machine | `5433` |
+| Hôte utilisé par Spring Boot | `localhost` |
+| Persistance | Volume Docker |
 
-### Exécuter le backend
+**Docker Compose permet de démarrer le service externe dont dépend le backend : PostgreSQL.** Le backend et le frontend sont démarrés séparément dans les étapes suivantes.
+
+### Étape 5 — Initialiser la base de données
+
+L'initialisation est automatique lors du premier démarrage avec un volume PostgreSQL vide.
+
+Les scripts SQL sont fournis dans le dépôt :
+
+```text
+database/
+├── schema.sql
+└── data.sql
+```
+
+**`schema.sql`**
+
+Ce script crée les tables, clés primaires, clés étrangères et contraintes.
+
+**`data.sql`**
+
+Ce script insère les données de démonstration nécessaires pour tester l'application.
+
+Le schéma comprend 12 tables liées entre elles :
+
+```text
+roles
+users
+customers
+addresses
+orders
+order_items
+vehicles
+drivers
+deliveries
+routes
+route_stops
+incidents
+```
+
+Les scripts ont été validés avec 30 enregistrements de démonstration.
+
+**Attention :** PostgreSQL n'exécute les scripts d'initialisation automatique que lors de la création d'une base sur un volume vide.
+
+Pour réinitialiser volontairement la base de démonstration :
+
+```bash
+docker compose down -v
+docker compose up -d
+```
+
+Cette opération supprime les données du volume. Elle ne doit être utilisée que si les données existantes peuvent être perdues.
+
+### Étape 6 — Charger les variables d'environnement
+
+Avant de démarrer Spring Boot, charger les variables définies dans le fichier `.env`.
+
+**macOS / Linux (Bash ou Zsh) :**
+
+```bash
+set -a
+source .env
+set +a
+```
+
+**Windows (PowerShell) :**
+
+```powershell
+Get-Content .env | ForEach-Object {
+    if ($_ -match '^\s*([A-Za-z_][A-Za-z0-9_]*)=(.*)$') {
+        [Environment]::SetEnvironmentVariable(
+            $matches[1],
+            $matches[2].Trim().Trim('"'),
+            'Process'
+        )
+    }
+}
+```
+
+**Windows (CMD) :**
+
+```cmd
+for /f "usebackq tokens=1,* delims==" %A in (".env") do @set "%A=%B"```
+
+Les variables sont chargées dans la session courante du terminal. Le backend doit être démarré dans cette même session.
+
+### Étape 7 — Démarrer le backend Spring Boot
+
+Dans le même terminal que celui où les variables ont été chargées :
 
 ```bash
 mvn spring-boot:run
 ```
 
-Le serveur expose les endpoints REST sous `/api`.
+Attendre le démarrage de Spring Boot.
 
-### Exécuter les tests
-
-```bash
-mvn clean test
-```
-
-Les tests d'intégration PostgreSQL utilisent Testcontainers et des bases temporaires isolées. Docker doit être disponible, mais il n'est pas nécessaire de créer manuellement une base `fleetops_test` dans le conteneur principal.
-
-## 5. Structure du projet
+Le backend est accessible sur :
 
 ```text
-fleetops-back/
-├── .agents/
-│   └── skills/
-│       └── spring-backend-feature/
-│           └── SKILL.md
-├── database/
-│   ├── schema.sql
-│   └── data.sql
-├── src/
-│   ├── main/
-│   │   ├── java/com/fleetops/
-│   │   │   ├── common/exception/
-│   │   │   ├── customer/
-│   │   │   ├── order/
-│   │   │   ├── delivery/
-│   │   │   ├── driver/
-│   │   │   ├── vehicle/
-│   │   │   └── incident/
-│   │   └── resources/
-│   └── test/java/com/fleetops/
-│       ├── customer/
-│       ├── order/
-│       ├── delivery/
-│       ├── driver/
-│       ├── vehicle/
-│       ├── incident/
-│       └── integration/
-├── docker-compose.yml
-├── pom.xml
-├── README.md
-└── BACKEND_TASKS.md
+http://localhost:8080
 ```
 
-Chaque module métier est organisé autour de cinq composants :
+Les endpoints REST utilisent le préfixe `/api`.
 
-- `controller` : endpoints REST et réponses HTTP.
-- `dto` : objets de requête et de réponse, notamment des Java Records.
-- `entity` : entités JPA.
-- `repository` : accès aux données.
-- `service` : logique métier et règles de gestion.
+Le port `8080` doit être disponible.
 
-## 6. API REST
+Conserver ce terminal ouvert.
 
-### Customer
+### Étape 8 — Démarrer le frontend Angular
+
+Ouvrir un **deuxième terminal**.
+
+Entrer dans le dossier frontend :
+
+```bash
+cd fleetops-front
+```
+
+Si le terminal est encore dans `fleetops-back`, utiliser plutôt :
+
+```bash
+cd ../fleetops-front
+```
+
+Installer les dépendances :
+
+```bash
+npm install
+```
+
+Démarrer Angular :
+
+```bash
+npm start
+```
+
+L'adresse habituelle du frontend est :
+
+```text
+http://localhost:4200
+```
+
+Vérifier l'adresse affichée dans le terminal Angular.
+
+Le frontend doit être configuré pour communiquer avec l'API Spring Boot sur le port `8080`.
+
+### Étape 9 — Accéder à FleetOps
+
+Ouvrir un navigateur et accéder à :
+
+```text
+http://localhost:4200
+```
+
+La page de connexion permet d'accéder à l'application.
+
+Les comptes de démonstration comprennent :
+
+| Profil | Identifiant |
+|---|---|
+| Administrateur | `admin@fleetops.com` |
+| Responsable logistique | `sophie.martin@fleetops.com` |
+
+Les mots de passe de démonstration sont transmis séparément à l'enseignant.
+
+Une fois connecté, l'utilisateur peut accéder aux fonctionnalités autorisées par son rôle.
+
+---
+
+## 5. Exemple minimal d'utilisation
+
+Pour vérifier le fonctionnement de FleetOps :
+
+1. Démarrer PostgreSQL avec Docker Compose.
+2. Démarrer Spring Boot.
+3. Démarrer Angular.
+4. Ouvrir `http://localhost:4200`.
+5. Se connecter avec un compte de démonstration.
+6. Accéder au tableau de bord.
+7. Ouvrir la page Clients et consulter les données existantes.
+8. Créer un client avec les champs requis.
+9. Modifier les informations du client.
+10. Accéder à la page Commandes et consulter les commandes.
+11. Consulter les livraisons, chauffeurs et véhicules.
+12. Ouvrir la page Incidents et consulter les incidents.
+13. Se déconnecter.
+
+Cet exemple permet de vérifier la communication entre Angular, Spring Boot et PostgreSQL.
+
+---
+
+## 6. Sécurité et authentification
+
+Le backend utilise **Spring Security avec une authentification par session HTTP**.
+
+Les mécanismes mis en place comprennent :
+
+- Connexion et déconnexion.
+- Gestion des sessions HTTP.
+- Hachage BCrypt des mots de passe.
+- Protection CSRF.
+- Autorisation selon les rôles.
+- Protection des endpoints nécessitant une authentification.
+
+Les rôles principaux sont :
+
+```text
+ADMIN
+LOGISTICS_MANAGER
+```
+
+Les endpoints d'authentification sont regroupés sous `/api/auth`.
+
+L'application utilise une authentification par session, **pas JWT**.
+
+Les données et comptes de démonstration ne sont pas destinés à une utilisation en production.
+
+---
+
+## 7. API REST et conventions
+
+L'API suit les conventions REST :
+
+- Utilisation des méthodes HTTP adaptées.
+- Identification des ressources par des URLs.
+- Échange de données avec des DTO.
+- Validation des requêtes.
+- Gestion centralisée des exceptions.
+- Codes HTTP adaptés aux résultats.
+- Séparation entre contrôleurs et logique métier.
+
+### 7.1 Customer
 
 Base URL : `/api/customers`
 
@@ -166,7 +587,7 @@ Base URL : `/api/customers`
 | PUT | `/api/customers/{id}` | Modifier un client |
 | DELETE | `/api/customers/{id}` | Supprimer un client |
 
-### Order
+### 7.2 Order
 
 Base URL : `/api/orders`
 
@@ -177,21 +598,29 @@ Base URL : `/api/orders`
 | POST | `/api/orders` | Créer une commande |
 | PUT | `/api/orders/{id}` | Modifier une commande |
 | PATCH | `/api/orders/{id}/status` | Modifier le statut |
-| DELETE | `/api/orders/{id}` | Supprimer une commande si autorisé |
+| DELETE | `/api/orders/{id}` | Supprimer si autorisé |
 
-Statuts : `PENDING`, `CONFIRMED`, `CANCELLED`.
+Statuts :
+
+```text
+PENDING
+CONFIRMED
+CANCELLED
+```
 
 Transitions autorisées :
 
-- `PENDING → CONFIRMED`
-- `PENDING → CANCELLED`
-- `CONFIRMED → CANCELLED`
+```text
+PENDING → CONFIRMED
+PENDING → CANCELLED
+CONFIRMED → CANCELLED
+```
 
-Une commande annulée ne peut pas être réactivée. Une commande associée à une livraison ne peut pas être supprimée.
+Une commande annulée ne peut pas être réactivée.
 
-Les conflits métier sont signalés par une réponse HTTP `409 Conflict`.
+Une commande associée à une livraison ne peut pas être supprimée.
 
-### Delivery
+### 7.3 Delivery
 
 Base URL : `/api/deliveries`
 
@@ -203,24 +632,22 @@ Base URL : `/api/deliveries`
 | PUT | `/api/deliveries/{id}` | Modifier une livraison |
 | PUT | `/api/deliveries/{id}/assignment` | Affecter chauffeur et véhicule |
 | PATCH | `/api/deliveries/{id}/status` | Modifier le statut |
-| DELETE | `/api/deliveries/{id}` | Supprimer une livraison si autorisé |
+| DELETE | `/api/deliveries/{id}` | Supprimer si autorisé |
 
 Règles métier principales :
 
 - Vérification de l'existence de la commande.
-- Vérification de la confirmation de la commande.
-- Contrôle de l'unicité de la livraison par commande.
-- Vérification de la disponibilité des chauffeurs et véhicules.
+- Vérification du statut de confirmation.
+- Unicité de la livraison par commande.
+- Disponibilité des chauffeurs et véhicules.
 - Détection des conflits de créneaux horaires.
 - Contrôle des transitions de statut.
-- Interdiction de supprimer une livraison en cours ou livrée.
-- Interdiction de supprimer une livraison associée à une tournée.
+- Restrictions de suppression.
+- Vérification de l'association à une tournée.
 
-La vérification de l'association à une tournée est réalisée par `DeliveryRepository.existsInRoute()`, qui interroge la table `route_stops`.
+La méthode `DeliveryRepository.existsInRoute()` permet de vérifier l'association d'une livraison à une tournée via la table `route_stops`.
 
-Cette requête a été validée par un test d'intégration PostgreSQL avec Testcontainers.
-
-### Driver
+### 7.4 Driver
 
 Base URL : `/api/drivers`
 
@@ -231,10 +658,10 @@ Base URL : `/api/drivers`
 | GET | `/api/drivers/{id}` | Consulter un chauffeur |
 | POST | `/api/drivers` | Créer un chauffeur |
 | PUT | `/api/drivers/{id}` | Modifier un chauffeur |
-| PATCH | `/api/drivers/{id}/availability` | Modifier sa disponibilité |
+| PATCH | `/api/drivers/{id}/availability` | Modifier la disponibilité |
 | DELETE | `/api/drivers/{id}` | Désactiver un chauffeur |
 
-### Vehicle
+### 7.5 Vehicle
 
 Base URL : `/api/vehicles`
 
@@ -248,9 +675,9 @@ Base URL : `/api/vehicles`
 | PATCH | `/api/vehicles/{id}/status` | Modifier son statut |
 | DELETE | `/api/vehicles/{id}` | Désactiver un véhicule |
 
-Les suppressions Driver et Vehicle sont logiques afin de préserver les références historiques.
+Les suppressions de chauffeurs et véhicules sont logiques afin de préserver les références historiques.
 
-### Incident
+### 7.6 Incident
 
 Base URL : `/api/incidents`
 
@@ -258,36 +685,55 @@ Base URL : `/api/incidents`
 |---|---|---|
 | GET | `/api/incidents` | Lister les incidents |
 | GET | `/api/incidents/{id}` | Consulter un incident |
-| GET | `/api/incidents/route/{routeId}` | Lister les incidents d'une tournée |
+| GET | `/api/incidents/route/{routeId}` | Incidents d'une tournée |
 | GET | `/api/incidents/status/{status}` | Filtrer par statut |
 | POST | `/api/incidents` | Déclarer un incident |
 | PUT | `/api/incidents/{id}` | Modifier un incident |
 | DELETE | `/api/incidents/{id}` | Supprimer un incident |
 
-Statuts : `OPEN`, `IN_PROGRESS`, `RESOLVED`.
+Statuts :
 
-Le module gère les transitions autorisées et renseigne la date de résolution lorsque l'incident est résolu.
+```text
+OPEN
+IN_PROGRESS
+RESOLVED
+```
 
-## 7. Gestion des erreurs
+Le module contrôle les transitions de statut et renseigne la date de résolution lorsqu'un incident est résolu.
 
-Les erreurs sont centralisées dans `GlobalExceptionHandler`.
+### 7.7 Gestion des erreurs
 
-| Situation | HTTP |
+Les exceptions sont centralisées dans `GlobalExceptionHandler`.
+
+| Situation | Code HTTP |
 |---|---|
-| Requête ou champ invalide | 400 Bad Request |
+| Requête invalide | 400 Bad Request |
 | Ressource inexistante | 404 Not Found |
 | Conflit métier ou doublon | 409 Conflict |
 | Création réussie | 201 Created |
 | Lecture ou modification réussie | 200 OK |
 | Suppression réussie | 204 No Content |
 
-Les règles métier sont implémentées dans les Services et non dans les Controllers.
+Les accès non authentifiés ou non autorisés sont traités par Spring Security.
 
-## 8. Base de données
+---
 
-Les scripts SQL sont disponibles dans `database/`.
+## 8. Base de données et scripts SQL
 
-Le schéma comprend 12 tables :
+Le projet utilise PostgreSQL 16.
+
+### 8.1 Scripts fournis
+
+```text
+database/schema.sql
+database/data.sql
+```
+
+Les scripts permettent de créer et de peupler la base sur une nouvelle installation.
+
+### 8.2 Tables principales
+
+Le schéma comprend :
 
 - `roles`
 - `users`
@@ -302,170 +748,384 @@ Le schéma comprend 12 tables :
 - `route_stops`
 - `incidents`
 
-Les clés étrangères et les contraintes assurent la cohérence des relations.
+Les tables sont reliées par des clés étrangères et des contraintes d'intégrité.
 
-Les tables `routes` et `route_stops` sont présentes dans le schéma, mais une API complète de gestion et d'optimisation des tournées n'est pas implémentée dans les six modules REST documentés.
+Elles permettent de représenter les relations entre les utilisateurs, clients, commandes, livraisons et ressources logistiques.
 
-Les tables `roles` et `users` existent également, sans constituer à elles seules une authentification JWT opérationnelle.
+### 8.3 Configuration Spring Boot
 
-Les données de démonstration ne doivent pas être utilisées comme données ou identifiants de production.
+Le fichier `src/main/resources/application.properties` utilise notamment :
 
-## 9. Tests
+```properties
+spring.application.name=fleetops-back
+spring.datasource.url=jdbc:postgresql://localhost:5433/${DATABASE_NAME:fleetops}
+spring.datasource.username=${DATABASE_USER:fleetops}
+spring.datasource.password=${DATABASE_PASSWORD}
+spring.jpa.hibernate.ddl-auto=validate
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.PostgreSQLDialect
+server.port=8080
+```
 
-Le projet utilise JUnit 5, Mockito, MockMvc, Spring Boot Test et Testcontainers.
+Le paramètre `ddl-auto=validate` vérifie que le schéma SQL correspond aux entités JPA.
 
-Les tests couvrent notamment :
+Les tables sont créées par les scripts SQL et non automatiquement par Hibernate.
+
+---
+
+## 9. Tests unitaires et tests d'intégration
+
+Le backend comporte des tests automatisés utilisant :
+
+- JUnit 5
+- Mockito
+- MockMvc
+- Spring Boot Test
+- Testcontainers
+
+### 9.1 Tests unitaires
+
+Les tests vérifient notamment :
 
 - Les opérations CRUD.
-- Les validations Jakarta.
-- Les codes HTTP et les erreurs métier.
+- Les validations des champs.
+- Les règles métier.
 - Les transitions de statut.
-- Les relations entre ressources.
-- La disponibilité des chauffeurs et véhicules.
-- Les conflits de planification.
-- Les suppressions interdites.
-- La persistance et les requêtes PostgreSQL.
+- Les conflits et doublons.
+- Les codes HTTP.
+- Les suppressions autorisées ou interdites.
 
-Tests d'intégration identifiés :
+### 9.2 Tests d'intégration
 
-- `OrderIntegrationTest`
-- `DriverVehicleIntegrationTest`
-- `IncidentIntegrationTest`
-- `DeliveryRepositoryIntegrationTest`
+Des tests d'intégration PostgreSQL sont implémentés avec Testcontainers.
 
-Le dernier test vérifie qu'une livraison est correctement détectée comme associée ou non à une tournée.
+Exemples :
 
-**Dernière exécution complète validée le 30 octobre 2026 :**
+```text
+OrderIntegrationTest
+DriverVehicleIntegrationTest
+IncidentIntegrationTest
+DeliveryRepositoryIntegrationTest
+```
+
+Ces tests permettent de vérifier le fonctionnement de plusieurs composants avec une véritable base PostgreSQL temporaire.
+
+Docker doit être disponible pour les tests Testcontainers.
+
+### 9.3 Lancer les tests backend
+
+Depuis `fleetops-back` :
+
+```bash
+mvn clean test
+```
+
+**Dernière validation complète documentée — 30 octobre 2026 :**
 
 ```text
 Tests run: 186, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
-Commande :
+### 9.4 Tests frontend
+
+Depuis `fleetops-front` :
 
 ```bash
-mvn clean test
+npm test -- --watch=false
 ```
-## Documentation Swagger / OpenAPI
 
-Le backend utilise Springdoc OpenAPI pour générer automatiquement la documentation interactive des endpoints REST.
+Dernière validation documentée :
 
-Après le démarrage de Spring Boot, la documentation est accessible aux adresses suivantes :
+```text
+TOTAL: 53 SUCCESS
+```
 
-- Swagger UI : `http://localhost:8080/swagger-ui/index.html`
-- Spécification OpenAPI : `http://localhost:8080/v3/api-docs`
+Pour compiler Angular :
 
-Swagger permet de consulter les routes disponibles, les méthodes HTTP, les paramètres et les schémas des requêtes et réponses.
+```bash
+npm run build
+```
 
-## Intégration continue — GitHub Actions
+La compilation a été validée avec succès.
 
-Le projet dispose d'un workflow d'intégration continue défini dans `.github/workflows/backend-ci.yml`.
+---
 
-Le workflow est déclenché automatiquement lors :
+## 10. Documentation Swagger / OpenAPI
+
+La documentation interactive de l'API est générée avec Springdoc OpenAPI.
+
+Après démarrage du backend :
+
+**Swagger UI :**
+
+http://localhost:8080/swagger-ui/index.html
+
+**Spécification OpenAPI :**
+
+http://localhost:8080/v3/api-docs
+
+Cette documentation permet de consulter :
+
+- Les endpoints REST.
+- Les méthodes HTTP.
+- Les paramètres.
+- Les DTO.
+- Les schémas des requêtes et réponses.
+
+Les routes protégées nécessitent une authentification adaptée.
+
+---
+
+## 11. Intégration continue avec GitHub Actions
+
+Le backend utilise un workflow GitHub Actions :
+
+```text
+.github/workflows/backend-ci.yml
+```
+
+Le workflow s'exécute lors :
 
 - D'un push sur la branche `main`.
 - D'une Pull Request vers `main`.
 
-Il utilise Java 17 (Temurin) et exécute la commande `mvn -B clean test`.
+Il utilise Java 17 Temurin et exécute :
 
-Les tests sont exécutés sur un environnement GitHub Actions Ubuntu avec les services nécessaires aux tests d'intégration.
+```bash
+mvn -B clean test
+```
 
-**Résultat :** workflow GitHub Actions exécuté avec succès le 30 octobre 2026.
+Une exécution réussie du workflow a été documentée le 30 octobre 2026.
 
-Le pipeline valide automatiquement les tests du backend avant la poursuite du développement. Aucun déploiement automatique en production n'est configuré.
+L'intégration continue permet de détecter les régressions avant l'intégration des modifications.
 
-## 10. Utilisation de l'intelligence artificielle
+Aucun déploiement automatique en production n'est configuré.
 
-### Skill IA — Spring Backend Feature
+---
 
-Le projet contient le fichier :
+## 12. Structure du backend
 
-`.agents/skills/spring-backend-feature/SKILL.md`
+```text
+fleetops-back/
+├── .agents/
+│   └── skills/
+│       └── spring-backend-feature/
+│           └── SKILL.md
+├── .github/
+│   └── workflows/
+│       └── backend-ci.yml
+├── database/
+│   ├── schema.sql
+│   └── data.sql
+├── src/
+│   ├── main/
+│   │   ├── java/com/fleetops/
+│   │   │   ├── common/
+│   │   │   ├── customer/
+│   │   │   ├── order/
+│   │   │   ├── delivery/
+│   │   │   ├── driver/
+│   │   │   ├── vehicle/
+│   │   │   └── incident/
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/
+├── docker-compose.yml
+├── .env.example
+├── pom.xml
+├── BACKEND_TASKS.md
+└── README.md
+```
 
-Ce Skill décrit une procédure de développement d'une fonctionnalité Spring Boot, notamment :
+Chaque module métier est structuré autour des entités, DTO, Repositories, Services et Controllers.
 
-- L'organisation Controller, Service, Repository.
-- La création de DTO et d'entités.
+---
+
+## 13. Utilisation de l'intelligence artificielle
+
+### 13.1 Objectif
+
+Dans le cadre du projet, l'équipe a expérimenté l'utilisation d'un assistant d'intelligence artificielle pour accompagner certaines tâches de développement backend.
+
+L'objectif était d'améliorer la cohérence du code, de faciliter l'application des conventions techniques et de renforcer les vérifications avant intégration.
+
+### 13.2 Création d'un Skill personnalisé
+
+Un Skill nommé `spring-backend-feature` a été créé dans le backend :
+
+```text
+.agents/skills/spring-backend-feature/SKILL.md
+```
+
+Ce Skill contient des instructions permettant de guider un assistant IA dans le développement ou la revue d'une fonctionnalité Spring Boot.
+
+Il définit notamment :
+
+- L'architecture Controller / Service / Repository.
+- L'utilisation des DTO et entités JPA.
+- Les conventions REST.
 - Les validations.
-- Les exceptions et les codes HTTP.
-- Les règles métier.
-- Les tests et les vérifications avant intégration.
+- La gestion des exceptions.
+- L'implémentation des règles métier.
+- La création et l'exécution des tests.
 
-Il s'agit d'un **Skill d'assistance au développement**, et non d'un moteur d'intelligence artificielle utilisé par les clients de l'application.
+### 13.3 Utilisation du Skill
 
-### Utilisation documentée
+Le Skill a été utilisé pour accompagner le développement des modules **Driver et Vehicle**, en s'appuyant sur les conventions et la structure du module Customer.
 
-Pour les modules Driver et Vehicle, un assistant IA Claude a été utilisé avec le Skill et le module Customer comme références.
+L'assistance a notamment concerné :
 
-Les développements assistés ont notamment porté sur les entités, DTO, Repositories, Services, Controllers et tests.
+- Les entités JPA.
+- Les DTO.
+- Les Repositories.
+- Les Services.
+- Les Controllers.
+- Les tests automatisés.
 
-Les résultats ont été relus et vérifiés par des tests Maven.
+Les propositions ont été relues et vérifiées par l'équipe.
 
-Pour les autres modules, les détails des outils, prompts et interventions humaines pourront être ajoutés par les membres concernés afin de constituer un bilan d'utilisation de l'IA vérifiable.
+Le Skill a également été utilisé avec **GitHub Copilot dans VS Code** pour réaliser une revue du module Customer.
 
-### Utilisation pratique du Skill avec GitHub Copilot
+Cette revue a porté sur :
 
-Le 30 octobre 2026, nous avons utilisé le Skill personnalisé `spring-backend-feature` avec GitHub Copilot dans VS Code pour effectuer une revue du module Customer de FleetOps.
+- Le respect de l'architecture 3-tiers.
+- Les conventions REST.
+- Les validations.
+- Les règles métier de suppression.
+- La gestion des exceptions.
+- Les tests des services et contrôleurs.
 
-L'assistant IA a reçu l'instruction de lire et d'appliquer le fichier `.agents/skills/spring-backend-feature/SKILL.md`, puis de vérifier le module Customer en respectant les conventions définies.
+Résultats de cette revue :
 
-**Vérifications effectuées :**
-- Architecture Spring Boot en couches.
-- Conventions REST et utilisation des DTO.
-- Validations des requêtes.
-- Règles métier de suppression des clients.
-- Gestion des exceptions et codes HTTP.
-- Tests unitaires et tests des Controllers.
-
-**Résultats :**
-- Architecture et conventions REST globalement conformes.
+- Architecture globalement conforme.
 - 22 tests ciblés réussis sous Java 17.
-- Deux améliorations identifiées : limiter la longueur des emails à 150 caractères et compléter les tests de consultation des clients.
+- Identification de deux améliorations possibles : limitation de la longueur des emails et ajout de tests de consultation.
 - Aucun fichier source modifié pendant cette revue.
 
-**Conclusion :** cette utilisation concrète démontre comment un Skill personnalisé permet de guider un assistant IA pour analyser une fonctionnalité backend, identifier des améliorations et vérifier le respect des conventions du projet.
+### 13.4 Justification de l'utilisation de l'IA
 
-### Justification de l'utilisation de l'IA
+L'utilisation d'un Skill personnalisé permet de fournir à l'assistant IA des instructions précises, adaptées à l'architecture et aux conventions du projet.
 
-Nous avons choisi d'utiliser un assistant IA avec un Skill personnalisé afin d'encadrer le développement de certaines fonctionnalités backend de FleetOps.
+Cette approche présente plusieurs avantages :
 
-Le Skill `spring-backend-feature` formalise les conventions techniques du projet : architecture en couches, utilisation des DTO, validation des requêtes, gestion des exceptions et tests automatisés.
+- Maintenir une structure cohérente entre les modules.
+- Réduire la répétition des instructions techniques.
+- Faciliter certaines tâches répétitives.
+- Aider à identifier des erreurs potentielles.
+- Accompagner les revues de code.
+- Renforcer l'attention portée aux tests.
 
-L'objectif est de faciliter le développement tout en maintenant une structure cohérente entre les différents modules réalisés par les membres de l'équipe.
+### 13.5 Limites et conclusions
 
-### Retour d'expérience et conclusions
+L'IA ne garantit pas automatiquement la qualité ni le bon fonctionnement du code généré.
 
-L'utilisation d'un Skill permet de fournir à l'assistant IA des instructions adaptées au contexte technique du projet, plutôt que de répéter les mêmes conventions dans chaque demande.
+Les propositions doivent être :
 
-Cette approche ne remplace cependant pas la validation humaine. Le code proposé doit être relu, confronté aux règles métier et vérifié par des tests unitaires et d'intégration.
+- Relues par les développeurs.
+- Vérifiées par rapport aux règles métier.
+- Testées.
+- Intégrées avec les autres modules.
+- Contrôlées avant fusion dans `main`.
 
-Nous retenons que l'IA constitue un outil d'assistance au développement, tandis que la responsabilité de la qualité, de la sécurité et du bon fonctionnement de l'application reste à l'équipe.
+**Conclusion :** l'utilisation d'un Skill personnalisé a montré l'intérêt d'encadrer l'assistance IA avec des conventions techniques précises. L'IA a constitué un outil d'aide au développement et à la revue, tandis que la validation et la responsabilité du code sont restées à l'équipe.
 
-## 11. Organisation GitHub
+---
 
-Le projet utilise un dépôt backend distinct du frontend Angular.
+## 14. Organisation Git et travail collaboratif
 
-Chaque membre travaille sur une branche dédiée, puis soumet une Pull Request vers `main`.
+Le projet utilise deux dépôts distincts :
 
-Les modifications sont relues et testées avant fusion.
+- Backend Spring Boot.
+- Frontend Angular.
 
-## 12. Équipe
+Les membres développent leurs fonctionnalités sur des branches dédiées.
 
-| Membre | Responsabilités backend |
-|---|---|
-| Yousra | Customer, Incident, Skill IA |
-| Adam | Order |
-| Aya | Delivery |
-| Diarra | Driver, Vehicle |
+Le processus de collaboration repose sur :
 
-## 13. Limites et évolutions possibles
+1. La création d'une branche de travail.
+2. Le développement d'une fonctionnalité.
+3. L'exécution des tests.
+4. La création d'une Pull Request.
+5. La revue du code.
+6. L'intégration dans `main`.
 
-Les fonctionnalités suivantes ne sont pas présentées comme opérationnelles dans cette version :
+Les responsabilités backend sont détaillées dans `BACKEND_TASKS.md`.
 
-- Authentification et autorisation JWT.
-- API complète de gestion des tournées.
+---
+
+## 15. Limites et évolutions possibles
+
+La version actuelle se concentre sur les six modules métier documentés.
+
+Certaines fonctionnalités pourraient être développées ultérieurement :
+
+- Gestion complète des tournées.
 - Optimisation automatique des itinéraires.
-- Notifications.
+- Notifications applicatives.
 
-Elles peuvent constituer des évolutions ultérieures, sous réserve des priorités et du périmètre du projet.
+Les tables `routes` et `route_stops` existent dans la base, mais une API complète de gestion et d'optimisation des tournées ne fait pas partie des fonctionnalités REST documentées.
+
+---
+
+## 16. Arrêter l'application
+
+### Backend
+
+Dans le terminal Spring Boot :
+
+```text
+Ctrl + C
+```
+
+### Frontend
+
+Dans le terminal Angular :
+
+```text
+Ctrl + C
+```
+
+### PostgreSQL
+
+Depuis `fleetops-back` :
+
+```bash
+docker compose down
+```
+
+Cette commande arrête PostgreSQL sans supprimer le volume de données.
+
+Pour relancer ultérieurement :
+
+```bash
+docker compose up -d
+```
+
+Puis redémarrer Spring Boot et Angular comme expliqué dans la section Installation.
+
+---
+
+## 17. Récapitulatif des consignes du projet
+
+| Exigence | Implémentation FleetOps |
+|---|---|
+| Application fonctionnelle | Backend Spring Boot et frontend Angular |
+| Plusieurs pages frontend | Dashboard, clients, commandes, livraisons, chauffeurs, véhicules, incidents |
+| Scripts d'initialisation BDD | `database/schema.sql` et `database/data.sql` |
+| Plusieurs tables liées | 12 tables PostgreSQL avec relations |
+| Docker Compose | Service PostgreSQL 16 |
+| Architecture backend 3-tiers | Controller / Service / Repository |
+| Conventions REST | Endpoints, méthodes HTTP, DTO, codes de réponse |
+| Tests unitaires | JUnit 5, Mockito, MockMvc |
+| Tests d'intégration | Testcontainers avec PostgreSQL |
+| Skill personnalisé | `.agents/skills/spring-backend-feature/SKILL.md` |
+| Utilisation de l'IA | Développement assisté, revue de code, justification et conclusions |
+| README reproductible | Prérequis, installation, configuration et commandes |
+| Liens GitHub | Dépôts frontend et backend |
+| Auteurs | Quatre membres du groupe |
+
+---
+
+**FleetOps — Projet académique du module Java — 2026**
+
+**Équipe : Yousra Ameur · Adam Azouzi · Aya Ait El Cadi · Mame Diarra NDIAYE**
